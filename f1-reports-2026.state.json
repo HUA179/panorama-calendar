@@ -147,62 +147,6 @@
         "F1",
         "战报"
       ],
-      "description": "状态：FIA 最终成绩\n赛事：FORMULA 1 CRYPTO.COM MIAMI GRAND PRIX 2026\n【冲刺赛】\n杆位：1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren, 1:27.869)\n成绩：\n🏅 P1 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥈 P2 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n🥉 P3 16 LEC 勒克莱尔 🇲🇨 Charles Leclerc (Ferrari)\n【正赛】\n杆位：12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes, 1:27.798)\n成绩：\n🏅 P1 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n🥈 P2 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n完赛：18 人；退赛：4 人\n来源：https://www.formula1.com/en/results/2026/races/1284/miami/race-result",
-      "dtstamp": "2026-11-03T05:25:56.847507Z",
-      "end_at_utc": null,
-      "end_date_exclusive": "2026-05-04",
-      "end_estimated": false,
-      "event_key": "report:2026:miami",
-      "event_kind": "F1_REPORT",
-      "last_modified": "2026-11-03T05:25:56.847507Z",
-      "location": "",
-      "result_status": "FINAL",
-      "sequence": 1,
-      "source_timezone": null,
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "3600ca2c2d57ee80b8665d5af250a5c076493d9eb35e908935ab5a58b791dda3",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:25:47.655478Z",
-          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/race-result"
-        },
-        {
-          "authority": "Formula 1",
-          "content_hash": "6afa3b72b928e30dac0ad321387dc86b406dd6e7d0ebe99527637fc550f93d24",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:25:47.699350Z",
-          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/qualifying"
-        },
-        {
-          "authority": "Formula 1",
-          "content_hash": "cf2b17507ce9a6369efa176578358630e17bb331397d25d3d9550589391897dc",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:25:47.722829Z",
-          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/sprint-results"
-        },
-        {
-          "authority": "Formula 1",
-          "content_hash": "893a7fa809a8c1047d2a25f9179ab19fcaf7a68ede8d1bc28a102129a8454bc4",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:25:47.745519Z",
-          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/sprint-qualifying"
-        }
-      ],
-      "start_at_utc": null,
-      "start_date": "2026-05-03",
-      "status": "CONFIRMED",
-      "summary": "🏁 迈阿密大奖赛（迈阿密, Miami） | 战报",
-      "transparent": true,
-      "uid": "event-31016d61118ea4456bed316280b07e5c@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_REPORT",
-      "categories": [
-        "F1",
-        "战报"
-      ],
       "description": "状态：FIA 最终成绩\n赛事：FORMULA 1 LENOVO GRAND PRIX DU CANADA 2026\n【冲刺赛】\n杆位：63 RUS 拉塞尔 🇬🇧 George Russell (Mercedes, 1:12.965)\n成绩：\n🏅 P1 63 RUS 拉塞尔 🇬🇧 George Russell (Mercedes)\n🥈 P2 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥉 P3 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n【正赛】\n杆位：63 RUS 拉塞尔 🇬🇧 George Russell (Mercedes, 1:12.578)\n成绩：\n🏅 P1 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n🥈 P2 44 HAM 汉密尔顿 🇬🇧 Lewis Hamilton (Ferrari)\n🥉 P3 3 VER 维斯塔潘 🇳🇱 Max Verstappen (Red Bull Racing)\n完赛：16 人；退赛：6 人\n来源：https://www.formula1.com/en/results/2026/races/1285/canada/race-result",
       "dtstamp": "2026-11-03T05:25:56.847507Z",
       "end_at_utc": null,
@@ -923,6 +867,104 @@
       "summary": "🏁 巴西大奖赛（圣保罗, São Paulo） | 战报",
       "transparent": true,
       "uid": "event-eb669e3107d5e539900a119a8e6a4926@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_REPORT",
+      "categories": [
+        "F1",
+        "战报"
+      ],
+      "description": "状态：暂定成绩（以 FIA 最终成绩为准）\n赛事：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n【正赛】\n杆位：12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes, 1:33.893)\n成绩：\n🏅 P1 3 VER 维斯塔潘 🇳🇱 Max Verstappen (Red Bull Racing)\n🥈 P2 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n完赛：19 人；退赛：3 人\n来源：https://www.formula1.com/en/results/2026/races/1300/las-vegas/race-result",
+      "dtstamp": "2026-11-22T06:59:12.090604Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2026-11-22",
+      "end_estimated": false,
+      "event_key": "report:2026:las-vegas",
+      "event_kind": "F1_REPORT",
+      "last_modified": null,
+      "location": "",
+      "result_status": "PROVISIONAL",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "ef2a53387d171711e6497768496041135686f2769af35f43bfe736fc29967c7e",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-22T06:59:12.029398Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1300/las-vegas/race-result"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "e3837332578398005dc038a03290e7165520772180b76e275bc4bd0a5c163f39",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-22T06:59:12.056848Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1300/las-vegas/qualifying"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2026-11-21",
+      "status": "CONFIRMED",
+      "summary": "🏁 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 战报（暂定）",
+      "transparent": true,
+      "uid": "event-eab280afd3fbd4a30c6182a4e1e0a9a8@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_REPORT",
+      "categories": [
+        "F1",
+        "战报"
+      ],
+      "description": "状态：FIA 最终成绩\n赛事：FORMULA 1 CRYPTO.COM MIAMI GRAND PRIX 2026\n【冲刺赛】\n杆位：1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren, 1:27.869)\n成绩：\n🏅 P1 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥈 P2 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n🥉 P3 16 LEC 勒克莱尔 🇲🇨 Charles Leclerc (Ferrari)\n【正赛】\n杆位：12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes, 1:27.798)\n成绩：\n🏅 P1 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n🥈 P2 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n完赛：18 人；退赛：4 人\n来源：https://www.formula1.com/en/results/2026/races/1284/miami/race-result",
+      "dtstamp": "2026-11-03T05:25:56.847507Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2026-05-04",
+      "end_estimated": false,
+      "event_key": "report:2026:miami",
+      "event_kind": "F1_REPORT",
+      "last_modified": "2026-11-03T05:25:56.847507Z",
+      "location": "",
+      "result_status": "FINAL",
+      "sequence": 1,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "3600ca2c2d57ee80b8665d5af250a5c076493d9eb35e908935ab5a58b791dda3",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:25:47.655478Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/race-result"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "6afa3b72b928e30dac0ad321387dc86b406dd6e7d0ebe99527637fc550f93d24",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:25:47.699350Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/qualifying"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "cf2b17507ce9a6369efa176578358630e17bb331397d25d3d9550589391897dc",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:25:47.722829Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/sprint-results"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "893a7fa809a8c1047d2a25f9179ab19fcaf7a68ede8d1bc28a102129a8454bc4",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:25:47.745519Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1284/miami/sprint-qualifying"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2026-05-03",
+      "status": "CONFIRMED",
+      "summary": "🏁 迈阿密大奖赛（迈阿密, Miami） | 战报",
+      "transparent": true,
+      "uid": "event-31016d61118ea4456bed316280b07e5c@panorama.local"
     }
   ],
   "version": 1
