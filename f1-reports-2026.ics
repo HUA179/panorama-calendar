@@ -443,24 +443,24 @@ CATEGORIES:F1,战报
 END:VEVENT
 BEGIN:VEVENT
 UID:event-eab280afd3fbd4a30c6182a4e1e0a9a8@panorama.local
-DTSTAMP:20261122T065912Z
+DTSTAMP:20261122T194703Z
 DTSTART;VALUE=DATE:20261121
 DTEND;VALUE=DATE:20261122
 SUMMARY:🏁 拉斯维加斯大奖赛（拉斯维加斯\, Las Vegas） | 
- 战报（暂定）
-DESCRIPTION:状态：暂定成绩（以 FIA 最终成绩为准）\n赛事
- ：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n【正赛】\n杆位：12
-  ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes\, 1:33.893)\n成绩：
- \n🏅 P1 3 VER 维斯塔潘 🇳🇱 Max Verstappen (Red Bull Racing)\n
- 🥈 P2 1 NOR 诺里斯 🇬🇧 Lando Norris (McLaren)\n🥉 P3 81 PIA 
- 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n完赛：19 人；退赛
- ：3 人\n来源：https://www.formula1.com/en/results/2026/races/1300/las
- -vegas/race-result
+ 战报
+DESCRIPTION:状态：FIA 最终成绩\n赛事：FORMULA 1 HEINEKEN LAS VEGA
+ S GRAND PRIX 2026\n【正赛】\n杆位：12 ANT 安东内利 🇮🇹 Kim
+ i Antonelli (Mercedes\, 1:33.893)\n成绩：\n🏅 P1 3 VER 维斯塔潘 
+ 🇳🇱 Max Verstappen (Red Bull Racing)\n🥈 P2 1 NOR 诺里斯 🇬
+ 🇧 Lando Norris (McLaren)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar
+  Piastri (McLaren)\n完赛：19 人；退赛：3 人\n来源：https://www
+ .formula1.com/en/results/2026/races/1300/las-vegas/race-result
 STATUS:CONFIRMED
-SEQUENCE:0
+SEQUENCE:1
 TRANSP:TRANSPARENT
 URL:https://www.formula1.com/en/results/2026/races/1300/las-vegas/race-resu
  lt
+LAST-MODIFIED:20261122T194703Z
 CATEGORIES:F1,战报
 END:VEVENT
 END:VCALENDAR
