@@ -8,7 +8,8 @@ import re
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from importlib.resources import files
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -30,6 +31,8 @@ _EVENT_STATUSES = {
     "https://schema.org/EventPostponed": EventStatus.TENTATIVE,
     "https://schema.org/EventCancelled": EventStatus.CANCELLED,
 }
+_EVENT_ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_NON_ALPHA_PATTERN = re.compile(r"[^a-z]")
 
 
 class F1SourceError(RuntimeError):
@@ -86,6 +89,7 @@ def discover_f1_event_urls(index_html: str, season: int) -> list[str]:
     parser.feed(index_html)
     prefix = f"/en/racing/{season}/"
     urls: list[str] = []
+    seen: set[str] = set()
     for href in parser.links:
         absolute = urljoin(F1_BASE_URL, href).split("#", maxsplit=1)[0].split("?", maxsplit=1)[0]
         parsed = urlsplit(absolute)
@@ -95,12 +99,13 @@ def discover_f1_event_urls(index_html: str, season: int) -> list[str]:
         if not path.startswith(prefix):
             continue
         event_id = path[len(prefix) :]
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", event_id):
+        if not _EVENT_ID_PATTERN.fullmatch(event_id):
             continue
         if event_id.startswith("pre-season-testing"):
             continue
         url = f"{F1_BASE_URL}{path}"
-        if url not in urls:
+        if url not in seen:
+            seen.add(url)
             urls.append(url)
     if not urls:
         raise F1SourceError("F1 season page yielded no race detail links")
@@ -126,7 +131,7 @@ def _session_kind(raw: dict[str, Any], event_url: str) -> SessionKind | None:
     if not isinstance(raw_id, str) or not raw_id.startswith(f"{event_url}#"):
         raise F1SourceError("F1 subevent has an invalid or foreign identifier")
     fragment = urlsplit(raw_id).fragment
-    normalized = re.sub(r"[^a-z]", "", fragment.lower())
+    normalized = _NON_ALPHA_PATTERN.sub("", fragment.lower())
     if normalized in _SESSION_FRAGMENTS:
         return _SESSION_FRAGMENTS[normalized]
     if normalized.startswith(("practice", "testing")):
@@ -236,6 +241,19 @@ class F1OfficialClient:
     def close(self) -> None:
         """Release HTTP resources."""
         self._client.close()
+
+    def __enter__(self) -> Self:
+        """Allow deterministic cleanup with a ``with`` block."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Close the underlying HTTP client when leaving a ``with`` block."""
+        self.close()
 
     def fetch_schedule(self, season: int) -> list[F1Session]:
         """Fetch every official race page; any source/schema failure propagates."""

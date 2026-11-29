@@ -12,11 +12,30 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
+_TAIL_CHUNK_BYTES = 8192
+
+
+def _read_tail_lines(path: Path) -> list[str]:
+    """Read lines from the tail of ``path``, falling back to a full read if needed."""
+    size = path.stat().st_size
+    if size <= _TAIL_CHUNK_BYTES:
+        return path.read_text(encoding="utf-8").splitlines()
+    with path.open("rb") as handle:
+        handle.seek(size - _TAIL_CHUNK_BYTES)
+        chunk = handle.read()
+    # The first newline marks a complete line boundary inside the tail chunk.
+    newline_pos = chunk.find(b"\n")
+    if newline_pos != -1:
+        tail = chunk[newline_pos + 1 :].decode("utf-8", errors="replace").splitlines()
+        if any(line.strip() for line in tail):
+            return tail
+    return path.read_text(encoding="utf-8").splitlines()
+
 
 def _last_record(path: Path) -> dict[str, object] | None:
     """Return the newest record, or ``None`` when the trail is empty.
 
-    Only the final line is read: the file grows by one line per publication and
+    Only the final chunk is read: the file grows by one line per publication and
     is never rewritten, so a full parse would be wasted work. A corrupt trailing
     line is ignored rather than fatal — the audit trail must never block a
     publication.
@@ -24,7 +43,7 @@ def _last_record(path: Path) -> dict[str, object] | None:
     if not path.is_file():
         return None
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        lines = _read_tail_lines(path)
     except OSError:
         return None
     for line in reversed(lines):

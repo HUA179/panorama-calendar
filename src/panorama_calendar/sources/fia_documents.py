@@ -13,6 +13,8 @@ import unicodedata
 from dataclasses import dataclass
 from html import unescape
 from importlib.resources import files
+from types import TracebackType
+from typing import Self
 from urllib.parse import unquote
 
 import httpx
@@ -21,6 +23,11 @@ from panorama_calendar.models.enums import ResultStatus
 
 FIA_BASE_URL = "https://www.fia.com"
 _DOCUMENTS_ROOT_URL = f"{FIA_BASE_URL}/documents"
+_DECISION_DOC_PATTERN = re.compile(r'href="(/system/files/decision-document/([^"]+\.pdf))"')
+_EVENT_FILTER_PATTERN = re.compile(
+    r'<option value="([^"]*?/event/[^"]+)"[^>]*>([^<]*)</option>'
+)
+_REISSUED_FINAL_PATTERN = re.compile(r"final_race_classification_\d+")
 
 
 class FiaDocumentsError(RuntimeError):
@@ -108,10 +115,9 @@ def find_documents_index(documents_page_html: str, season: int) -> str:
 
 def parse_event_documents(event_page_html: str) -> list[FiaDocument]:
     """Collect decision-document links from one Grand Prix documents page."""
-    pattern = re.compile(r'href="(/system/files/decision-document/([^"]+\.pdf))"')
     documents: list[FiaDocument] = []
     seen: set[str] = set()
-    for href, filename in pattern.findall(event_page_html):
+    for href, filename in _DECISION_DOC_PATTERN.findall(event_page_html):
         if href in seen:
             continue
         seen.add(href)
@@ -132,9 +138,8 @@ def parse_event_filters(index_html: str) -> dict[str, FiaEventFilter]:
     FIA returns 500 for an unknown event filter, so the season index is the
     only safe way to ask "does this Grand Prix have documents yet?".
     """
-    pattern = re.compile(r'<option value="([^"]*?/event/[^"]+)"[^>]*>([^<]*)</option>')
     filters: dict[str, FiaEventFilter] = {}
-    for value, raw_label in pattern.findall(index_html):
+    for value, raw_label in _EVENT_FILTER_PATTERN.findall(index_html):
         label = unescape(raw_label).strip()
         if not label:
             continue
@@ -157,23 +162,24 @@ def race_classification_status(
     publishes unrelated amended documents (``curfew_amended``, entry lists),
     and treating those as a result change would relabel a clean race.
     """
-    finals = [doc for doc in documents if "final_race_classification" in _ascii_key(doc.name)]
-    provisionals = [
-        doc for doc in documents if "provisional_race_classification" in _ascii_key(doc.name)
-    ]
-    reissued = [
-        doc
-        for doc in finals
-        if "amended" in _ascii_key(doc.name)
-        or re.search(r"final_race_classification_\d+", _ascii_key(doc.name))
-    ]
+    finals: list[FiaDocument] = []
+    reissued: list[FiaDocument] = []
+    provisionals: list[FiaDocument] = []
+    for doc in documents:
+        key = _ascii_key(doc.name)
+        if "final_race_classification" in key:
+            finals.append(doc)
+            if "amended" in key or _REISSUED_FINAL_PATTERN.search(key):
+                reissued.append(doc)
+        elif "provisional_race_classification" in key:
+            provisionals.append(doc)
     if finals:
-        chosen = sorted(reissued or finals, key=lambda doc: doc.url)[-1]
+        chosen = max(reissued or finals, key=lambda doc: doc.url)
         if reissued:
             return ResultStatus.AMENDED, chosen.url
         return ResultStatus.FINAL, chosen.url
     if provisionals:
-        return ResultStatus.PROVISIONAL, sorted(doc.url for doc in provisionals)[-1]
+        return ResultStatus.PROVISIONAL, max(doc.url for doc in provisionals)
     return ResultStatus.NOT_AVAILABLE, None
 
 
@@ -189,6 +195,19 @@ class FiaDocumentsClient:
     def close(self) -> None:
         """Release HTTP resources."""
         self._client.close()
+
+    def __enter__(self) -> Self:
+        """Allow deterministic cleanup with a ``with`` block."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Close the underlying HTTP client when leaving a ``with`` block."""
+        self.close()
 
     def _get(self, url: str) -> str:
         """Fetch one FIA page and surface HTTP failures verbatim."""

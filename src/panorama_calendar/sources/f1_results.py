@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
+from types import TracebackType
+from typing import Self
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -344,6 +346,19 @@ class F1ResultsClient:
     def close(self) -> None:
         """Release HTTP resources."""
         self._client.close()
+
+    def __enter__(self) -> Self:
+        """Allow deterministic cleanup with a ``with`` block."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Close the underlying HTTP client when leaving a ``with`` block."""
+        self.close()
 
     def _get_text(self, url: str, season: int) -> str:
         """Fetch one results page after validating its namespace."""

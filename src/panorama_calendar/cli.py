@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import typer
 
-from panorama_calendar.ics import render_calendar
+from panorama_calendar.ics import render_calendar, validate_ics_bytes
 from panorama_calendar.models import (
     Alarm,
     CalendarKind,
@@ -59,6 +59,7 @@ from panorama_calendar.sources.f1_results import F1ResultsClient, F1ResultsError
 from panorama_calendar.sources.fia_documents import (
     FiaDocumentsClient,
     FiaDocumentsError,
+    FiaEventRegistry,
     load_fia_event_registry,
     race_classification_status,
 )
@@ -118,8 +119,15 @@ def demo(
 
     events = [_demo_event(event_date) for event_date in event_dates]
     data = render_calendar(events, "全国假期｜VALARM 验证")
+    validate_ics_bytes(data)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(data)
+    temporary = output.with_name(f"{output.name}.tmp")
+    try:
+        temporary.write_bytes(data)
+        temporary.replace(output)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
     typer.echo(f"Generated: {output.resolve()} ({len(events)} event(s))")
     for event_date in event_dates:
         alarm_date = event_date - timedelta(days=1)
@@ -235,6 +243,7 @@ def _record_publication(
     would gain a commit every scheduled run and say nothing new.
     """
     sequences = [event.sequence for event in events]
+    digest = artifact.sha256 or hashlib.sha256(artifact.path.read_bytes()).hexdigest()
     append_publish_record(
         out / f"{feed}-{year}.revisions.jsonl",
         {
@@ -243,7 +252,7 @@ def _record_publication(
             "events": len(events),
             "sequence_min": min(sequences) if sequences else None,
             "sequence_max": max(sequences) if sequences else None,
-            "ics_sha256": hashlib.sha256(artifact.path.read_bytes()).hexdigest(),
+            "ics_sha256": digest,
         },
         skip_if_unchanged=True,
     )
@@ -255,30 +264,29 @@ def f1_schedule(
     out: Path = typer.Option(Path("dist"), "--out", "-o", help="Output directory"),
 ) -> None:
     """Build the F1 schedule from official pages with optional Jolpica checks."""
-    official = F1OfficialClient()
-    jolpica = JolpicaClient()
     output = out / f"f1-schedule-{year}.ics"
     state_path = out / f"f1-schedule-{year}.state.json"
     try:
-        sessions = load_official_schedule_with_optional_cross_check(
-            year,
-            official.fetch_schedule,
-            jolpica,
-        )
-        previous = load_event_state(state_path)
-        events = build_f1_schedule_events(
-            sessions,
-            previous=previous,
-            minimum_sequences=read_published_sequences(output),
-        )
-        artifact = write_calendar(
-            events,
-            "F1 赛历｜排位赛、冲刺赛与正赛",
-            output,
-            calendar_kind=CalendarKind.F1_SCHEDULE,
-        )
-        save_event_state(state_path, events)
-        _record_publication(out, "f1-schedule", year, "build", events, artifact)
+        with F1OfficialClient() as official, JolpicaClient() as jolpica:
+            sessions = load_official_schedule_with_optional_cross_check(
+                year,
+                official.fetch_schedule,
+                jolpica,
+            )
+            previous = load_event_state(state_path)
+            events = build_f1_schedule_events(
+                sessions,
+                previous=previous,
+                minimum_sequences=read_published_sequences(output),
+            )
+            artifact = write_calendar(
+                events,
+                "F1 赛历｜排位赛、冲刺赛与正赛",
+                output,
+                calendar_kind=CalendarKind.F1_SCHEDULE,
+            )
+            save_event_state(state_path, events)
+            _record_publication(out, "f1-schedule", year, "build", events, artifact)
     except (
         F1SourceError,
         F1ScheduleError,
@@ -290,9 +298,6 @@ def f1_schedule(
     ) as error:
         typer.echo(f"[FAILED] f1-schedule: {error}", err=True)
         raise typer.Exit(code=1) from error
-    finally:
-        official.close()
-        jolpica.close()
     typer.echo(f"{artifact.path.name}: {artifact.event_count} events, {artifact.byte_count} bytes")
 
 
@@ -344,6 +349,100 @@ def _qualifying_leader_to_pole(leader: F1QualifyingEntry) -> F1GridEntry:
     )
 
 
+def _collect_round_report(
+    *,
+    year: int,
+    session: F1Session,
+    race_date: date,
+    links: dict[str, F1RoundLink],
+    sprint_rounds: set[str],
+    registry: FiaEventRegistry,
+    results: F1ResultsClient,
+    fia: FiaDocumentsClient,
+) -> tuple[F1RaceReport | None, str | None]:
+    """Fetch race, qualifying, sprint and FIA finality data for one round.
+
+    Args:
+        year: Championship season.
+        session: Official race session metadata.
+        race_date: Local race date at the circuit.
+        links: Mapping from round slug to official results link.
+        sprint_rounds: Set of round slugs that include a sprint race.
+        registry: Reviewed FIA event title registry and slug aliases.
+        results: Official F1 results HTTP client.
+        fia: FIA decision documents HTTP client.
+
+    Returns:
+        ``(report, None)`` when complete, ``(None, None)`` when the round is not
+        published yet (clean skip), or ``(None, error_message)`` on failure.
+    """
+    slug = session.event_id
+    link = links.get(slug) or links.get(registry.aliases.get(slug, ""))
+    if link is None:
+        return None, "no official results page"
+    try:
+        fetched = results.fetch_race_result(link)
+    except (F1ResultsError, httpx.HTTPError) as error:
+        return None, str(error)
+    if fetched is None:
+        typer.echo(f"[SKIP] {slug}: classification not published yet")
+        return None, None
+    entries, result_source = fetched
+
+    try:
+        pole, pole_source = _fetch_pole(results, link, slug)
+    except (F1ResultsError, httpx.HTTPError) as error:
+        return None, f"qualifying unavailable: {error}"
+
+    sprint_entries: list[F1ResultEntry] = []
+    sprint_source: SourceReference | None = None
+    sprint_pole: F1GridEntry | None = None
+    sprint_pole_source: SourceReference | None = None
+    if slug in sprint_rounds:
+        try:
+            sprint_fetched = results.fetch_sprint_results(link)
+        except (F1ResultsError, httpx.HTTPError) as error:
+            return None, f"sprint unavailable: {error}"
+        if sprint_fetched is None:
+            return None, "sprint weekend has no sprint classification"
+        sprint_entries, sprint_source = sprint_fetched
+        try:
+            sprint_pole, sprint_pole_source = _fetch_pole(results, link, slug, sprint=True)
+        except (F1ResultsError, httpx.HTTPError) as error:
+            return None, f"sprint qualifying unavailable: {error}"
+
+    fia_title = registry.title_for(slug)
+    if fia_title is None:
+        return None, "no reviewed FIA event title"
+    try:
+        status, fia_url = race_classification_status(
+            fia.fetch_event_documents(year, fia_title)
+        )
+    except (FiaDocumentsError, httpx.HTTPError) as error:
+        return None, f"FIA documents unavailable: {error}"
+    if status is ResultStatus.NOT_AVAILABLE:
+        status, fia_url = ResultStatus.PROVISIONAL, None
+
+    report = F1RaceReport(
+        season=year,
+        event_id=slug,
+        grand_prix_name=fia_title,
+        official_name=session.grand_prix_name,
+        race_date=race_date,
+        status=status,
+        results=entries,
+        result_source=result_source,
+        pole=pole,
+        pole_source=pole_source,
+        sprint_results=sprint_entries,
+        sprint_source=sprint_source,
+        sprint_pole=sprint_pole,
+        sprint_pole_source=sprint_pole_source,
+        fia_classification_url=fia_url,
+    )
+    return report, None
+
+
 @app.command("f1-report")
 def f1_report(
     year: int = typer.Option(..., "--year", "-y", help="F1 championship season"),
@@ -356,157 +455,94 @@ def f1_report(
     out: Path = typer.Option(Path("dist"), "--out", "-o", help="Output directory"),
 ) -> None:
     """Build alarm-free race reports backed by FIA finality evidence."""
-    official = F1OfficialClient()
-    results = F1ResultsClient()
-    fia = FiaDocumentsClient()
     output = out / f"f1-reports-{year}.ics"
     state_path = out / f"f1-reports-{year}.state.json"
     failures: list[str] = []
     reports: list[F1RaceReport] = []
     try:
-        registry = load_fia_event_registry(year)
-        sessions = official.fetch_schedule(year)
-        races = {
-            session.event_id: session
-            for session in sessions
-            if session.session_kind is SessionKind.RACE
-        }
-        sprint_rounds = {
-            session.event_id for session in sessions if session.session_kind is SessionKind.SPRINT
-        }
-        links = {link.event_id: link for link in results.fetch_round_links(year)}
-        if event:
-            unknown = [slug for slug in event if slug not in races]
-            if unknown:
-                raise typer.BadParameter(
-                    f"unknown event {unknown[0]!r}; known rounds: {', '.join(sorted(races))}"
-                )
-            targets = [races[slug] for slug in event]
-        else:
-            targets = sorted(races.values(), key=lambda session: session.start_at_utc)
-
-        previous = load_event_state(state_path)
-        today = datetime.now(UTC).date()
-
-        for session in targets:
-            slug = session.event_id
-            race_date = _race_local_date(session)
-            if race_date > today:
-                typer.echo(f"[SKIP] {slug}: race on {race_date} has not run yet")
-                continue
-            link = links.get(slug) or links.get(registry.aliases.get(slug, ""))
-            if link is None:
-                failures.append(slug)
-                typer.echo(f"[FAILED] {slug}: no official results page", err=True)
-                continue
-            try:
-                fetched = results.fetch_race_result(link)
-            except (F1ResultsError, httpx.HTTPError) as error:
-                failures.append(slug)
-                typer.echo(f"[FAILED] {slug}: {error}", err=True)
-                continue
-            if fetched is None:
-                typer.echo(f"[SKIP] {slug}: classification not published yet")
-                continue
-            entries, result_source = fetched
-
-            try:
-                pole, pole_source = _fetch_pole(results, link, slug)
-            except (F1ResultsError, httpx.HTTPError) as error:
-                failures.append(slug)
-                typer.echo(f"[FAILED] {slug}: qualifying unavailable: {error}", err=True)
-                continue
-
-            sprint_entries: list[F1ResultEntry] = []
-            sprint_source = None
-            sprint_pole: F1GridEntry | None = None
-            sprint_pole_source = None
-            if slug in sprint_rounds:
-                try:
-                    sprint_fetched = results.fetch_sprint_results(link)
-                except (F1ResultsError, httpx.HTTPError) as error:
-                    failures.append(slug)
-                    typer.echo(f"[FAILED] {slug}: sprint unavailable: {error}", err=True)
-                    continue
-                if sprint_fetched is None:
-                    failures.append(slug)
-                    typer.echo(
-                        f"[FAILED] {slug}: sprint weekend has no sprint classification",
-                        err=True,
+        with (
+            F1OfficialClient() as official,
+            F1ResultsClient() as results,
+            FiaDocumentsClient() as fia,
+        ):
+            registry = load_fia_event_registry(year)
+            sessions = official.fetch_schedule(year)
+            races = {
+                session.event_id: session
+                for session in sessions
+                if session.session_kind is SessionKind.RACE
+            }
+            sprint_rounds = {
+                session.event_id
+                for session in sessions
+                if session.session_kind is SessionKind.SPRINT
+            }
+            links = {link.event_id: link for link in results.fetch_round_links(year)}
+            if event:
+                unknown = [slug for slug in event if slug not in races]
+                if unknown:
+                    raise typer.BadParameter(
+                        f"unknown event {unknown[0]!r}; known rounds: {', '.join(sorted(races))}"
                     )
-                    continue
-                sprint_entries, sprint_source = sprint_fetched
-                try:
-                    sprint_pole, sprint_pole_source = _fetch_pole(results, link, slug, sprint=True)
-                except (F1ResultsError, httpx.HTTPError) as error:
-                    failures.append(slug)
-                    typer.echo(
-                        f"[FAILED] {slug}: sprint qualifying unavailable: {error}",
-                        err=True,
-                    )
-                    continue
+                targets = [races[slug] for slug in event]
+            else:
+                targets = sorted(races.values(), key=lambda session: session.start_at_utc)
 
-            fia_title = registry.title_for(slug)
-            if fia_title is None:
-                failures.append(slug)
-                typer.echo(f"[FAILED] {slug}: no reviewed FIA event title", err=True)
-                continue
-            try:
-                status, fia_url = race_classification_status(
-                    fia.fetch_event_documents(year, fia_title)
+            previous = load_event_state(state_path)
+            today = datetime.now(UTC).date()
+
+            for session in targets:
+                slug = session.event_id
+                race_date = _race_local_date(session)
+                if race_date > today:
+                    typer.echo(f"[SKIP] {slug}: race on {race_date} has not run yet")
+                    continue
+                report, failure = _collect_round_report(
+                    year=year,
+                    session=session,
+                    race_date=race_date,
+                    links=links,
+                    sprint_rounds=sprint_rounds,
+                    registry=registry,
+                    results=results,
+                    fia=fia,
                 )
-            except (FiaDocumentsError, httpx.HTTPError) as error:
-                failures.append(slug)
-                typer.echo(f"[FAILED] {slug}: FIA documents unavailable: {error}", err=True)
-                continue
-            if status is ResultStatus.NOT_AVAILABLE:
-                status, fia_url = ResultStatus.PROVISIONAL, None
+                if failure is not None:
+                    failures.append(slug)
+                    typer.echo(f"[FAILED] {slug}: {failure}", err=True)
+                    continue
+                if report is None:
+                    continue
+                reports.append(report)
+                sprint_note = (
+                    f", sprint: {len(report.sprint_results)}" if report.sprint_results else ""
+                )
+                pole_note = f", pole: {report.pole.driver}" if report.pole is not None else ""
+                typer.echo(
+                    f"{slug}: {report.status.value}, {report.classified_count} classified"
+                    f"{sprint_note}{pole_note}, {report.race_date}"
+                )
 
-            report = F1RaceReport(
-                season=year,
-                event_id=slug,
-                grand_prix_name=fia_title,
-                official_name=session.grand_prix_name,
-                race_date=race_date,
-                status=status,
-                results=entries,
-                result_source=result_source,
-                pole=pole,
-                pole_source=pole_source,
-                sprint_results=sprint_entries,
-                sprint_source=sprint_source,
-                sprint_pole=sprint_pole,
-                sprint_pole_source=sprint_pole_source,
-                fia_classification_url=fia_url,
+            if not reports and not previous:
+                if failures:
+                    typer.echo(f"rounds with failures: {', '.join(failures)}", err=True)
+                    raise typer.Exit(code=1)
+                typer.echo("[SKIP] no completed round has a published classification yet")
+                return
+
+            events = build_f1_report_events(
+                reports,
+                previous=previous,
+                minimum_sequences=read_published_sequences(output),
             )
-            reports.append(report)
-            sprint_note = f", sprint: {len(sprint_entries)}" if sprint_entries else ""
-            pole_note = f", pole: {pole.driver}" if pole is not None else ""
-            typer.echo(
-                f"{slug}: {report.status.value}, {report.classified_count} classified"
-                f"{sprint_note}{pole_note}, {report.race_date}"
+            artifact = write_calendar(
+                events,
+                "F1 战报｜正赛成绩",
+                output,
+                calendar_kind=CalendarKind.F1_REPORT,
             )
-
-        if not reports and not previous:
-            if failures:
-                typer.echo(f"rounds with failures: {', '.join(failures)}", err=True)
-                raise typer.Exit(code=1)
-            typer.echo("[SKIP] no completed round has a published classification yet")
-            return
-
-        events = build_f1_report_events(
-            reports,
-            previous=previous,
-            minimum_sequences=read_published_sequences(output),
-        )
-        artifact = write_calendar(
-            events,
-            "F1 战报｜正赛成绩",
-            output,
-            calendar_kind=CalendarKind.F1_REPORT,
-        )
-        save_event_state(state_path, events)
-        _record_publication(out, "f1-reports", year, "build", events, artifact)
+            save_event_state(state_path, events)
+            _record_publication(out, "f1-reports", year, "build", events, artifact)
     except (
         F1SourceError,
         F1ResultsError,
@@ -520,10 +556,6 @@ def f1_report(
     ) as error:
         typer.echo(f"[FAILED] f1-report: {error}", err=True)
         raise typer.Exit(code=1) from error
-    finally:
-        official.close()
-        results.close()
-        fia.close()
 
     typer.echo(f"{artifact.path.name}: {artifact.event_count} events, {artifact.byte_count} bytes")
     if failures:
@@ -532,6 +564,21 @@ def f1_report(
 
 
 ROLLBACK_FEEDS: dict[str, tuple[CalendarKind, str, str]] = {
+    "cn-holidays": (
+        CalendarKind.CN_HOLIDAY,
+        "cn-holidays-{year}",
+        "全国假期｜法定节假日与调休",
+    ),
+    "guangxi-holidays": (
+        CalendarKind.GX_HOLIDAY,
+        "guangxi-holidays-{year}",
+        "广西假期",
+    ),
+    "memorial-days": (
+        CalendarKind.MEMORIAL,
+        "memorial-days-{year}",
+        "国家纪念日",
+    ),
     "f1-reports": (
         CalendarKind.F1_REPORT,
         "f1-reports-{year}",
