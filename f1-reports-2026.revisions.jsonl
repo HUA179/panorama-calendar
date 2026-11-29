@@ -5,3 +5,4 @@
 {"action": "build", "events": 20, "feed": "f1-reports", "ics_sha256": "3cfae1d2152851019944b29e3588b214823f4584b3ae745299ed85c885473cf6", "published_at": "2026-11-08T22:13:00.792788+00:00", "sequence_max": 2, "sequence_min": 0}
 {"action": "build", "events": 21, "feed": "f1-reports", "ics_sha256": "01e5ce4b8a8de3bf31465eb2d564c7709fe546768bd827477b5c28efe1408cc4", "published_at": "2026-11-22T06:59:12.115148+00:00", "sequence_max": 2, "sequence_min": 0}
 {"action": "build", "events": 21, "feed": "f1-reports", "ics_sha256": "62ec6625dd051c85b697fa1ff7af0d9f10d6c27594aa1ee59574afb4357d74a3", "published_at": "2026-11-22T19:47:03.733862+00:00", "sequence_max": 2, "sequence_min": 0}
+{"action": "build", "events": 22, "feed": "f1-reports", "ics_sha256": "a1e35a96b0ac4f1162c402d5a27d6f2e889d30ae0a4046ae562bf09ca238e06c", "published_at": "2026-11-29T20:39:31.689145+00:00", "sequence_max": 2, "sequence_min": 0}

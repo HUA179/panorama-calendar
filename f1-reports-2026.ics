@@ -463,4 +463,23 @@ URL:https://www.formula1.com/en/results/2026/races/1300/las-vegas/race-resu
 LAST-MODIFIED:20261122T194703Z
 CATEGORIES:F1,战报
 END:VEVENT
+BEGIN:VEVENT
+UID:event-735a83e5ed869022101c0391bd311129@panorama.local
+DTSTAMP:20261129T203931Z
+DTSTART;VALUE=DATE:20261129
+DTEND;VALUE=DATE:20261130
+SUMMARY:🏁 卡塔尔大奖赛（卢赛尔\, Lusail） | 战报
+DESCRIPTION:状态：FIA 最终成绩\n赛事：FORMULA 1 QATAR AIRWAYS QAT
+ AR GRAND PRIX 2026\n【正赛】\n杆位：63 RUS 拉塞尔 🇬🇧 Georg
+ e Russell (Mercedes\, 1:21.695)\n成绩：\n🏅 P1 12 ANT 安东内利 
+ 🇮🇹 Kimi Antonelli (Mercedes)\n🥈 P2 63 RUS 拉塞尔 🇬🇧 Geor
+ ge Russell (Mercedes)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar Piast
+ ri (McLaren)\n完赛：19 人；退赛：3 人\n来源：https://www.formu
+ la1.com/en/results/2026/races/1301/qatar/race-result
+STATUS:CONFIRMED
+SEQUENCE:0
+TRANSP:TRANSPARENT
+URL:https://www.formula1.com/en/results/2026/races/1301/qatar/race-result
+CATEGORIES:F1,战报
+END:VEVENT
 END:VCALENDAR

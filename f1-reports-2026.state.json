@@ -965,6 +965,48 @@
       "summary": "🏁 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 战报",
       "transparent": true,
       "uid": "event-eab280afd3fbd4a30c6182a4e1e0a9a8@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_REPORT",
+      "categories": [
+        "F1",
+        "战报"
+      ],
+      "description": "状态：FIA 最终成绩\n赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2026\n【正赛】\n杆位：63 RUS 拉塞尔 🇬🇧 George Russell (Mercedes, 1:21.695)\n成绩：\n🏅 P1 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n🥈 P2 63 RUS 拉塞尔 🇬🇧 George Russell (Mercedes)\n🥉 P3 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n完赛：19 人；退赛：3 人\n来源：https://www.formula1.com/en/results/2026/races/1301/qatar/race-result",
+      "dtstamp": "2026-11-29T20:39:31.668943Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2026-11-30",
+      "end_estimated": false,
+      "event_key": "report:2026:qatar",
+      "event_kind": "F1_REPORT",
+      "last_modified": null,
+      "location": "",
+      "result_status": "FINAL",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "a0bbbcc9e3834038e6ece5cbf7f0c9bbf702f68ae2124a6ec50132e59422f88d",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-29T20:39:31.380092Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1301/qatar/race-result"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "d09cdc761aeee17f39eb41939590faefff9af8acb234e4735a15d01e857aa4c0",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-29T20:39:31.400710Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1301/qatar/qualifying"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2026-11-29",
+      "status": "CONFIRMED",
+      "summary": "🏁 卡塔尔大奖赛（卢赛尔, Lusail） | 战报",
+      "transparent": true,
+      "uid": "event-735a83e5ed869022101c0391bd311129@panorama.local"
     }
   ],
   "version": 1
