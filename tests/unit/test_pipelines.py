@@ -161,3 +161,45 @@ def test_memorial_events_exclude_local_observances() -> None:
     summaries = {event.summary for event in events}
     assert "武汉沦陷日" not in summaries
     assert "烈士纪念日" in summaries
+
+
+def test_2027_national_dataset_matches_state_council_notice() -> None:
+    """2027 通知：7 段放假 + 5 个调休上班（1.31/2.14/5.8/9.26/10.9）。"""
+    events = build_holiday_events(load_holiday_dataset(CalendarKind.CN_HOLIDAY, 2027), now=NOW)
+    rest = [event for event in events if event.event_kind is EventKind.REST_PERIOD]
+    workdays = [event for event in events if event.event_kind is EventKind.ADJUSTED_WORKDAY]
+    assert len(rest) == 7
+    assert len(workdays) == 5
+    assert {event.start_date for event in workdays} == {
+        date(2027, 1, 31),
+        date(2027, 2, 14),
+        date(2027, 5, 8),
+        date(2027, 9, 26),
+        date(2027, 10, 9),
+    }
+    for event in workdays:
+        assert len(event.alarms) == 1
+        assert event.alarms[0].trigger == "-PT4H"
+        assert event.summary and event.summary.endswith("（班）")
+
+
+def test_2027_spring_festival_starts_on_new_years_eve() -> None:
+    """2027 春节从除夕（2 月 5 日）起连休 9 天到正月初八。"""
+    events = build_holiday_events(load_holiday_dataset(CalendarKind.CN_HOLIDAY, 2027), now=NOW)
+    spring = next(
+        event
+        for event in events
+        if event.event_kind is EventKind.REST_PERIOD and event.summary == "春节（休）"
+    )
+    assert spring.start_date == date(2027, 2, 5)
+    assert spring.end_date_exclusive == date(2027, 2, 14)
+
+
+def test_2027_single_day_holidays_need_no_adjustment() -> None:
+    """端午（6.9 周三）与中秋（9.15 周三）均为单日假，不产生调休。"""
+    dataset = load_holiday_dataset(CalendarKind.CN_HOLIDAY, 2027)
+    single = {period.name: period for period in dataset.periods if period.days == 1}
+    assert set(single) == {"端午节", "中秋节"}
+    assert single["端午节"].start == single["端午节"].end == date(2027, 6, 9)
+    assert single["中秋节"].start == single["中秋节"].end == date(2027, 9, 15)
+    assert not any(workday.reason in single for workday in dataset.workdays)

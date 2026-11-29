@@ -107,9 +107,16 @@ jobs:
               failed="${failed} ${label}"
             fi
           }
-          run_feed "F1 赛历" python -m panorama_calendar f1-schedule --year "$CALENDAR_YEAR" --out dist
-          run_feed "F1 战报" python -m panorama_calendar f1-report --year "$CALENDAR_YEAR" --out dist
-          run_feed "假期与纪念日" python -m panorama_calendar build --year "$CALENDAR_YEAR" --calendar all --out dist
+          # 年度构建清单：只列入数据文件齐备的年份。每年官方通知发布后，
+          # 人工转录数据文件并更新此清单（新增年份、补齐广西与战报）。
+          run_feed "2026 F1 赛历" python -m panorama_calendar f1-schedule --year 2026 --out dist
+          run_feed "2026 F1 战报" python -m panorama_calendar f1-report --year 2026 --out dist
+          run_feed "2026 假期与纪念日" python -m panorama_calendar build --year 2026 --calendar all --out dist
+          run_feed "2027 F1 赛历" python -m panorama_calendar f1-schedule --year 2027 --out dist
+          run_feed "2027 全国假期" python -m panorama_calendar build --year 2027 --calendar cn --out dist
+          run_feed "2027 纪念日" python -m panorama_calendar build --year 2027 --calendar memorial --out dist
+          # 2027 广西假期：自治区「三月三」通知尚未发布，数据文件未建，不构建。
+          # 2027 F1 战报：FIA 注册表需赛季开始后人工审核补录，不构建（否则每轮报部分失败）。
           if [ -n "$failed" ]; then
             echo "failed=1" >> "$GITHUB_OUTPUT"
             echo "::warning::以下订阅未更新:${failed}"
@@ -133,7 +140,8 @@ jobs:
           cp dist/*.ics public/
           cp deploy/_headers public/_headers
           cp deploy/404.html public/404.html
-          sed "s/__YEAR__/${CALENDAR_YEAR}/g" deploy/index.html > public/index.html
+          YEAR2=$((CALENDAR_YEAR + 1))
+          sed -e "s/__YEAR__/${CALENDAR_YEAR}/g" -e "s/__YEAR2__/${YEAR2}/g" deploy/index.html > public/index.html
           npx --yes wrangler@4 pages deploy public \
             --project-name "${CF_PAGES_PROJECT}" \
             --branch main \

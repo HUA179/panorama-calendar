@@ -19,6 +19,11 @@
     "city_zh": "萨基尔",
     "city_en": "Sakhir"
   },
+  "saudi-arabia": {
+    "gp_zh": "沙特阿拉伯大奖赛",
+    "city_zh": "吉达",
+    "city_en": "Jeddah"
+  },
   "miami": {
     "gp_zh": "迈阿密大奖赛",
     "city_zh": "迈阿密",
@@ -33,6 +38,11 @@
     "gp_zh": "摩纳哥大奖赛",
     "city_zh": "蒙特卡洛",
     "city_en": "Monte Carlo"
+  },
+  "portugal": {
+    "gp_zh": "葡萄牙大奖赛",
+    "city_zh": "波尔蒂芒",
+    "city_en": "Portimão"
   },
   "barcelona-catalunya": {
     "gp_zh": "巴塞罗那-加泰罗尼亚大奖赛",
@@ -78,6 +88,11 @@
     "gp_zh": "阿塞拜疆大奖赛",
     "city_zh": "巴库",
     "city_en": "Baku"
+  },
+  "turkey": {
+    "gp_zh": "土耳其大奖赛",
+    "city_zh": "伊斯坦布尔",
+    "city_en": "Istanbul"
   },
   "singapore": {
     "gp_zh": "新加坡大奖赛",

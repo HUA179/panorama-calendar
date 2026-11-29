@@ -55,7 +55,7 @@ def test_summary_pairs_the_chinese_grand_prix_with_the_bilingual_city() -> None:
 
 def test_unknown_round_has_no_reviewed_display_name() -> None:
     """A new slug must be added to the reviewed registry, not guessed."""
-    session = _session().model_copy(update={"event_id": "saudi-arabia"})
+    session = _session().model_copy(update={"event_id": "atlantis"})
     with pytest.raises(F1ScheduleError, match="no reviewed Chinese display name"):
         build_f1_schedule_events([session])
 

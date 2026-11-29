@@ -219,7 +219,7 @@ def test_report_renders_the_strict_description_template() -> None:
 
 def test_unknown_round_has_no_reviewed_display_name() -> None:
     """A new slug must be added to the reviewed registry, not guessed."""
-    report = _report().model_copy(update={"event_id": "saudi-arabia"})
+    report = _report().model_copy(update={"event_id": "atlantis"})
     with pytest.raises(F1ReportError, match="no reviewed Chinese display name"):
         build_f1_report_events([report])
 
