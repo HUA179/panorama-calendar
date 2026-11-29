@@ -332,3 +332,20 @@ def test_future_rounds_are_skipped_without_touching_the_feed(
     assert result.exit_code == 0, result.output
     assert "has not run yet" in result.output
     assert not (tmp_path / "f1-reports-2026.ics").exists()
+
+
+def test_empty_classification_page_is_skipped_not_a_failure(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    """An empty results page before publication must not fail the whole feed."""
+    _wire_offline_sources(monkeypatch)
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1ResultsClient,
+        "fetch_race_result",
+        lambda self, round_link: ([], _source(RESULT_URL)),
+    )
+    result = CliRunner().invoke(app, ["f1-report", "--year", "2026", "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "classification page is empty" in result.output
+    assert not (tmp_path / "f1-reports-2026.ics").exists()

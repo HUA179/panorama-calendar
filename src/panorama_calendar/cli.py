@@ -388,6 +388,11 @@ def _collect_round_report(
         typer.echo(f"[SKIP] {slug}: classification not published yet")
         return None, None
     entries, result_source = fetched
+    if not entries:
+        # 官网会提前建好成绩页但留空（如比赛日前一天），此时是干净跳过，
+        # 不能把空列表传给 F1RaceReport（results 要求至少 1 项）而误报失败。
+        typer.echo(f"[SKIP] {slug}: classification page is empty (not published yet)")
+        return None, None
 
     try:
         pole, pole_source = _fetch_pole(results, link, slug)
@@ -415,9 +420,7 @@ def _collect_round_report(
     if fia_title is None:
         return None, "no reviewed FIA event title"
     try:
-        status, fia_url = race_classification_status(
-            fia.fetch_event_documents(year, fia_title)
-        )
+        status, fia_url = race_classification_status(fia.fetch_event_documents(year, fia_title))
     except (FiaDocumentsError, httpx.HTTPError) as error:
         return None, f"FIA documents unavailable: {error}"
     if status is ResultStatus.NOT_AVAILABLE:
