@@ -1,0 +1,475 @@
+{
+  "events": [
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-01-01 至 2027-01-03，共 3 天。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-01-04",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:元旦",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-01-01",
+      "status": "CONFIRMED",
+      "summary": "元旦（休）",
+      "transparent": true,
+      "uid": "event-488e138aa9862c046ed6719cdaa674be@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-02-05 至 2027-02-13，共 9 天。\n调休上班：01月31日、02月14日（在日历中单独显示）。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-02-14",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:春节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-02-05",
+      "status": "CONFIRMED",
+      "summary": "春节（休）",
+      "transparent": true,
+      "uid": "event-29c8b2c4f465481adf0ffed01bad4cfa@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-04-03 至 2027-04-05，共 3 天。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-04-06",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:清明节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-04-03",
+      "status": "CONFIRMED",
+      "summary": "清明节（休）",
+      "transparent": true,
+      "uid": "event-26637d05888eea11486abf6f00f33674@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-05-01 至 2027-05-05，共 5 天。\n调休上班：05月08日（在日历中单独显示）。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-05-06",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:劳动节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-05-01",
+      "status": "CONFIRMED",
+      "summary": "劳动节（休）",
+      "transparent": true,
+      "uid": "event-7e4143b2bf97cc0394b86c39db1c01b9@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-06-09 至 2027-06-09，共 1 天。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-06-10",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:端午节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-06-09",
+      "status": "CONFIRMED",
+      "summary": "端午节（休）",
+      "transparent": true,
+      "uid": "event-11c680965b0d3c8e04fbb312d77f91c0@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-09-15 至 2027-09-15，共 1 天。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-09-16",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:中秋节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-09-15",
+      "status": "CONFIRMED",
+      "summary": "中秋节（休）",
+      "transparent": true,
+      "uid": "event-aa9f2d0854701df066d60d7f80000b28@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "放假"
+      ],
+      "description": "放假 2027-10-01 至 2027-10-07，共 7 天。\n调休上班：09月26日、10月09日（在日历中单独显示）。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-10-08",
+      "end_estimated": false,
+      "event_key": "cn_holiday:rest:2027:国庆节",
+      "event_kind": "REST_PERIOD",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-10-01",
+      "status": "CONFIRMED",
+      "summary": "国庆节（休）",
+      "transparent": true,
+      "uid": "event-da662136f031f0317e0b06799555fa96@panorama.local"
+    },
+    {
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "description": "明天调休上班：春节调休，别忘了。",
+          "purpose": "adjusted-workday-evening",
+          "related": "START",
+          "trigger": "-PT4H",
+          "uid": "alarm-e9609687a09e1c9fee54be68093be6cf@panorama.local",
+          "x_wr_alarmuid": "alarm-e9609687a09e1c9fee54be68093be6cf@panorama.local"
+        }
+      ],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "调休上班"
+      ],
+      "description": "春节调休，这一天需要上班。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-02-01",
+      "end_estimated": false,
+      "event_key": "cn_holiday:workday:2027-01-31",
+      "event_kind": "ADJUSTED_WORKDAY",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-01-31",
+      "status": "CONFIRMED",
+      "summary": "春节（班）",
+      "transparent": true,
+      "uid": "event-6658ffacc87f4b97bebe6bcdd5809af2@panorama.local"
+    },
+    {
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "description": "明天调休上班：春节调休，别忘了。",
+          "purpose": "adjusted-workday-evening",
+          "related": "START",
+          "trigger": "-PT4H",
+          "uid": "alarm-5544e50435e096a6cecaa9db5e20f06f@panorama.local",
+          "x_wr_alarmuid": "alarm-5544e50435e096a6cecaa9db5e20f06f@panorama.local"
+        }
+      ],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "调休上班"
+      ],
+      "description": "春节调休，这一天需要上班。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-02-15",
+      "end_estimated": false,
+      "event_key": "cn_holiday:workday:2027-02-14",
+      "event_kind": "ADJUSTED_WORKDAY",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-02-14",
+      "status": "CONFIRMED",
+      "summary": "春节（班）",
+      "transparent": true,
+      "uid": "event-35505c946023ee30a7bcfa4ba7b1cece@panorama.local"
+    },
+    {
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "description": "明天调休上班：劳动节调休，别忘了。",
+          "purpose": "adjusted-workday-evening",
+          "related": "START",
+          "trigger": "-PT4H",
+          "uid": "alarm-13708b3e77a47009a689838231ddca54@panorama.local",
+          "x_wr_alarmuid": "alarm-13708b3e77a47009a689838231ddca54@panorama.local"
+        }
+      ],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "调休上班"
+      ],
+      "description": "劳动节调休，这一天需要上班。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-05-09",
+      "end_estimated": false,
+      "event_key": "cn_holiday:workday:2027-05-08",
+      "event_kind": "ADJUSTED_WORKDAY",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-05-08",
+      "status": "CONFIRMED",
+      "summary": "劳动节（班）",
+      "transparent": true,
+      "uid": "event-fa28ff81c28d2f0819f98d43f285999f@panorama.local"
+    },
+    {
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "description": "明天调休上班：国庆节调休，别忘了。",
+          "purpose": "adjusted-workday-evening",
+          "related": "START",
+          "trigger": "-PT4H",
+          "uid": "alarm-ff2ff2de0b8f5d94e4064de4dab3d53c@panorama.local",
+          "x_wr_alarmuid": "alarm-ff2ff2de0b8f5d94e4064de4dab3d53c@panorama.local"
+        }
+      ],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "调休上班"
+      ],
+      "description": "国庆节调休，这一天需要上班。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-09-27",
+      "end_estimated": false,
+      "event_key": "cn_holiday:workday:2027-09-26",
+      "event_kind": "ADJUSTED_WORKDAY",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-09-26",
+      "status": "CONFIRMED",
+      "summary": "国庆节（班）",
+      "transparent": true,
+      "uid": "event-6d41a13e2e11f6782c9d07fe3903d8e2@panorama.local"
+    },
+    {
+      "alarms": [
+        {
+          "action": "DISPLAY",
+          "description": "明天调休上班：国庆节调休，别忘了。",
+          "purpose": "adjusted-workday-evening",
+          "related": "START",
+          "trigger": "-PT4H",
+          "uid": "alarm-379bd803a49dcd5ee97e3b66ccae20ed@panorama.local",
+          "x_wr_alarmuid": "alarm-379bd803a49dcd5ee97e3b66ccae20ed@panorama.local"
+        }
+      ],
+      "calendar_kind": "CN_HOLIDAY",
+      "categories": [
+        "法定节假日",
+        "调休上班"
+      ],
+      "description": "国庆节调休，这一天需要上班。\n依据：国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）。\n原文链接见事件 URL。",
+      "dtstamp": "2026-11-29T13:58:36.028122Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2027-10-10",
+      "end_estimated": false,
+      "event_key": "cn_holiday:workday:2027-10-09",
+      "event_kind": "ADJUSTED_WORKDAY",
+      "last_modified": null,
+      "location": "",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "国务院办公厅",
+          "content_hash": "a98e9cb313b5fbe31f3204f34cd7bf3f3815199925656f33347de60a72c3aaba",
+          "evidence_id": "国办发明电〔2026〕10号",
+          "retrieved_at": "2026-11-23T21:50:00+08:00",
+          "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2027-10-09",
+      "status": "CONFIRMED",
+      "summary": "国庆节（班）",
+      "transparent": true,
+      "uid": "event-ef361c5fe471d0b6937a5b0f07d266ca@panorama.local"
+    }
+  ],
+  "version": 1
+}
