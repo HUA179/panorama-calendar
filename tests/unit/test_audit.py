@@ -85,3 +85,15 @@ def test_record_without_digest_is_never_deduped(tmp_path: Path) -> None:
     append_publish_record(trail, record, skip_if_unchanged=True)
 
     assert len(_lines(trail)) == 2
+
+
+def test_tail_reader_dedupes_large_audit_trail(tmp_path: Path) -> None:
+    """Trails larger than the tail buffer still detect an unchanged final digest."""
+    trail = tmp_path / "feed.revisions.jsonl"
+    for index in range(120):
+        append_publish_record(trail, _record(f"digest-{index:04d}"), skip_if_unchanged=True)
+    assert trail.stat().st_size > 8192
+
+    assert append_publish_record(trail, _record("digest-0119"), skip_if_unchanged=True) is False
+    assert append_publish_record(trail, _record("digest-0120"), skip_if_unchanged=True) is True
+    assert len(_lines(trail)) == 121

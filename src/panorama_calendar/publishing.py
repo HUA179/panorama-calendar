@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +21,7 @@ class CalendarArtifact:
     path: Path
     event_count: int
     byte_count: int
+    sha256: str = ""
 
 
 def write_calendar(
@@ -55,12 +57,17 @@ def write_calendar(
 
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f"{path.name}.tmp")
-    temporary.write_bytes(data)
-    temporary.replace(path)
+    try:
+        temporary.write_bytes(data)
+        temporary.replace(path)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
 
     return CalendarArtifact(
         calendar_kind=calendar_kind,
         path=path,
         event_count=len(ordered),
         byte_count=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
     )

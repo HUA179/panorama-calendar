@@ -222,9 +222,9 @@ def available_holiday_years(calendar_kind: CalendarKind) -> list[int]:
         return []
     folder = files("panorama_calendar").joinpath("data", directory)
     return sorted(
-        int(item.name.removesuffix(".json"))
+        int(stem)
         for item in folder.iterdir()
-        if item.name.endswith(".json")
+        if item.name.endswith(".json") and (stem := item.name.removesuffix(".json")).isdigit()
     )
 
 

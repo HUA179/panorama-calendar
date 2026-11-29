@@ -52,6 +52,10 @@ def save_event_state(path: Path, events: Iterable[EventRecord]) -> str:
     data = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f"{path.name}.tmp")
-    temporary.write_bytes(data)
-    os.replace(temporary, path)
+    try:
+        temporary.write_bytes(data)
+        os.replace(temporary, path)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
     return hashlib.sha256(data).hexdigest()

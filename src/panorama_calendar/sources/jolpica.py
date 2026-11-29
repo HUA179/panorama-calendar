@@ -2,6 +2,8 @@
 
 import logging
 from collections.abc import Callable, Sequence
+from types import TracebackType
+from typing import Self
 
 import httpx
 
@@ -18,6 +20,19 @@ class JolpicaClient:
     def close(self) -> None:
         """Release HTTP resources."""
         self._client.close()
+
+    def __enter__(self) -> Self:
+        """Allow deterministic cleanup with a ``with`` block."""
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        """Close the underlying HTTP client when leaving a ``with`` block."""
+        self.close()
 
     def fetch_schedule_or_none(self, season: int) -> dict[str, object] | None:
         """Return schedule JSON, or log WARNING and return None on any failure."""
