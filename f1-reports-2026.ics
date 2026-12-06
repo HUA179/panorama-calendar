@@ -482,4 +482,25 @@ TRANSP:TRANSPARENT
 URL:https://www.formula1.com/en/results/2026/races/1301/qatar/race-result
 CATEGORIES:F1,战报
 END:VEVENT
+BEGIN:VEVENT
+UID:event-222a8fd28fefcd4cc2c90a5770f7edad@panorama.local
+DTSTAMP:20261206T203838Z
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+SUMMARY:🏁 阿布扎比大奖赛（阿布扎比\, Abu Dhabi） | 战报
+DESCRIPTION:状态：FIA 最终成绩\n赛事：FORMULA 1 ETIHAD AIRWAYS AB
+ U DHABI GRAND PRIX 2026\n【正赛】\n杆位：6 HAD 哈贾尔 🇫🇷 I
+ sack Hadjar (Red Bull Racing\, 1:23.956)\n成绩：\n🏅 P1 3 VER 维斯
+ 塔潘 🇳🇱 Max Verstappen (Red Bull Racing)\n🥈 P2 81 PIA 皮亚斯
+ 特里 🇦🇺 Oscar Piastri (McLaren)\n🥉 P3 12 ANT 安东内利 🇮
+ 🇹 Kimi Antonelli (Mercedes)\n完赛：19 人；退赛：3 人\n来源
+ ：https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-resu
+ lt
+STATUS:CONFIRMED
+SEQUENCE:0
+TRANSP:TRANSPARENT
+URL:https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-resu
+ lt
+CATEGORIES:F1,战报
+END:VEVENT
 END:VCALENDAR

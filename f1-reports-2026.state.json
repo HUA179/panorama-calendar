@@ -1007,6 +1007,48 @@
       "summary": "🏁 卡塔尔大奖赛（卢赛尔, Lusail） | 战报",
       "transparent": true,
       "uid": "event-735a83e5ed869022101c0391bd311129@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_REPORT",
+      "categories": [
+        "F1",
+        "战报"
+      ],
+      "description": "状态：FIA 最终成绩\n赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026\n【正赛】\n杆位：6 HAD 哈贾尔 🇫🇷 Isack Hadjar (Red Bull Racing, 1:23.956)\n成绩：\n🏅 P1 3 VER 维斯塔潘 🇳🇱 Max Verstappen (Red Bull Racing)\n🥈 P2 81 PIA 皮亚斯特里 🇦🇺 Oscar Piastri (McLaren)\n🥉 P3 12 ANT 安东内利 🇮🇹 Kimi Antonelli (Mercedes)\n完赛：19 人；退赛：3 人\n来源：https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result",
+      "dtstamp": "2026-12-06T20:38:38.273673Z",
+      "end_at_utc": null,
+      "end_date_exclusive": "2026-12-07",
+      "end_estimated": false,
+      "event_key": "report:2026:united-arab-emirates",
+      "event_kind": "F1_REPORT",
+      "last_modified": null,
+      "location": "",
+      "result_status": "FINAL",
+      "sequence": 0,
+      "source_timezone": null,
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "2e358572601ab398b29d0b76bad5697ed43ff2144e0056e68ce35c7ca1c50178",
+          "evidence_id": null,
+          "retrieved_at": "2026-12-06T20:38:38.109607Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result"
+        },
+        {
+          "authority": "Formula 1",
+          "content_hash": "db451afe1f6d50a86ff91928121d81f8f6cf0a881242ed6118c3f4ce3c068afe",
+          "evidence_id": null,
+          "retrieved_at": "2026-12-06T20:38:38.141412Z",
+          "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/qualifying"
+        }
+      ],
+      "start_at_utc": null,
+      "start_date": "2026-12-06",
+      "status": "CONFIRMED",
+      "summary": "🏁 阿布扎比大奖赛（阿布扎比, Abu Dhabi） | 战报",
+      "transparent": true,
+      "uid": "event-222a8fd28fefcd4cc2c90a5770f7edad@panorama.local"
     }
   ],
   "version": 1

@@ -7,286 +7,6 @@
         "F1",
         "排位赛"
       ],
-      "description": "赛事：FORMULA 1 MSC CRUISES GRANDE PRÊMIO DE SÃO PAULO 2026\n北京时间：2026-11-08 02:00\n赛道当地时间：2026-11-07 15:00（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-07T19:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:brazil:QUALIFYING",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "São Paulo",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "2791837b74ccd3ad9b47920c240a0ac89e98618995e399dc61fbfb5e5bc6397f",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.341087Z",
-          "url": "https://www.formula1.com/en/racing/2026/brazil"
-        }
-      ],
-      "start_at_utc": "2026-11-07T18:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 巴西大奖赛（圣保罗, São Paulo） | 排位赛",
-      "transparent": false,
-      "uid": "event-3ed17910d6b1f8f4f94b7046c4e1a846@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "正赛"
-      ],
-      "description": "赛事：FORMULA 1 MSC CRUISES GRANDE PRÊMIO DE SÃO PAULO 2026\n北京时间：2026-11-09 01:00\n赛道当地时间：2026-11-08 14:00（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-08T19:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:brazil:RACE",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "São Paulo",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "2791837b74ccd3ad9b47920c240a0ac89e98618995e399dc61fbfb5e5bc6397f",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.341087Z",
-          "url": "https://www.formula1.com/en/racing/2026/brazil"
-        }
-      ],
-      "start_at_utc": "2026-11-08T17:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 巴西大奖赛（圣保罗, São Paulo） | 正赛",
-      "transparent": false,
-      "uid": "event-461aa536600cebca3d5cdddfb9b5a47e@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "排位赛"
-      ],
-      "description": "赛事：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n北京时间：2026-11-21 12:00\n赛道当地时间：2026-11-20 20:00（America/Los_Angeles）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-21T05:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:las-vegas:QUALIFYING",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Las Vegas",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "2ce6ae5090d6755017bbde521fe11be3ccacdb3b82a1b4533ee1d841a947da22",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.368122Z",
-          "url": "https://www.formula1.com/en/racing/2026/las-vegas"
-        }
-      ],
-      "start_at_utc": "2026-11-21T04:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 排位赛",
-      "transparent": false,
-      "uid": "event-27786b8deebd9ab3be1d4707d6a50435@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "正赛"
-      ],
-      "description": "赛事：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n北京时间：2026-11-22 12:00\n赛道当地时间：2026-11-21 20:00（America/Los_Angeles）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-22T06:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:las-vegas:RACE",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Las Vegas",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "2ce6ae5090d6755017bbde521fe11be3ccacdb3b82a1b4533ee1d841a947da22",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.368122Z",
-          "url": "https://www.formula1.com/en/racing/2026/las-vegas"
-        }
-      ],
-      "start_at_utc": "2026-11-22T04:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 正赛",
-      "transparent": false,
-      "uid": "event-d471b3aa21fdea9830cb77f5bb060af4@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "排位赛"
-      ],
-      "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2026\n北京时间：2026-11-29 02:00\n赛道当地时间：2026-11-28 21:00（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-28T19:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:qatar:QUALIFYING",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Lusail",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "f456da964fb91e566ebc83905fc6bf9dca4978cb22a59099f409dac23434bd19",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.563205Z",
-          "url": "https://www.formula1.com/en/racing/2026/qatar"
-        }
-      ],
-      "start_at_utc": "2026-11-28T18:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 卡塔尔大奖赛（卢赛尔, Lusail） | 排位赛",
-      "transparent": false,
-      "uid": "event-cf3d31dd39068542a233ff1a65ce7dda@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "正赛"
-      ],
-      "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2026\n北京时间：2026-11-30 00:00\n赛道当地时间：2026-11-29 19:00（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-11-29T18:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:qatar:RACE",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Lusail",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "f456da964fb91e566ebc83905fc6bf9dca4978cb22a59099f409dac23434bd19",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:51.563205Z",
-          "url": "https://www.formula1.com/en/racing/2026/qatar"
-        }
-      ],
-      "start_at_utc": "2026-11-29T16:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 卡塔尔大奖赛（卢赛尔, Lusail） | 正赛",
-      "transparent": false,
-      "uid": "event-c369f3f82304fb576d96e29b1bb584f4@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "排位赛"
-      ],
-      "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026\n北京时间：2026-12-05 22:00\n赛道当地时间：2026-12-05 18:00（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-12-05T15:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:united-arab-emirates:QUALIFYING",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Yas Marina",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "d50ad858fae5cbc1bc2098a12e7b8c1a46a4d514e685f4f75d23a982d2063613",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:53.556071Z",
-          "url": "https://www.formula1.com/en/racing/2026/united-arab-emirates"
-        }
-      ],
-      "start_at_utc": "2026-12-05T14:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 阿布扎比大奖赛（阿布扎比, Abu Dhabi） | 排位赛",
-      "transparent": false,
-      "uid": "event-bcaf3ccb72baa28206d75bed35912df3@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "正赛"
-      ],
-      "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026\n北京时间：2026-12-06 21:00\n赛道当地时间：2026-12-06 17:00（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-11-03T05:17:53.616186Z",
-      "end_at_utc": "2026-12-06T15:00:00Z",
-      "end_date_exclusive": null,
-      "end_estimated": false,
-      "event_key": "f1:session:2026:united-arab-emirates:RACE",
-      "event_kind": "F1_SESSION",
-      "last_modified": "2026-11-03T05:17:53.616186Z",
-      "location": "Yas Marina",
-      "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
-      "source_timezone": "UTC",
-      "sources": [
-        {
-          "authority": "Formula 1",
-          "content_hash": "d50ad858fae5cbc1bc2098a12e7b8c1a46a4d514e685f4f75d23a982d2063613",
-          "evidence_id": null,
-          "retrieved_at": "2026-11-03T05:17:53.556071Z",
-          "url": "https://www.formula1.com/en/racing/2026/united-arab-emirates"
-        }
-      ],
-      "start_at_utc": "2026-12-06T13:00:00Z",
-      "start_date": null,
-      "status": "CONFIRMED",
-      "summary": "🏎️ 阿布扎比大奖赛（阿布扎比, Abu Dhabi） | 正赛",
-      "transparent": false,
-      "uid": "event-b0ef7e8faedf504fb01901cb63dc99a1@panorama.local"
-    },
-    {
-      "alarms": [],
-      "calendar_kind": "F1_SCHEDULE",
-      "categories": [
-        "F1",
-        "排位赛"
-      ],
       "description": "赛事：FORMULA 1 QATAR AIRWAYS AUSTRALIAN GRAND PRIX 2026\n北京时间：2026-03-07 13:00\n赛道当地时间：2026-03-07 16:00（Australia/Melbourne）\n来源：Formula 1 官方分站赛历",
       "dtstamp": "2026-11-03T05:17:53.616186Z",
       "end_at_utc": "2026-03-07T06:00:00Z",
@@ -2029,6 +1749,286 @@
       "summary": "🏎️ 墨西哥城大奖赛（墨西哥城, Mexico City） | 正赛",
       "transparent": false,
       "uid": "event-c8e2ccbb96725edf5e7a68053fda4096@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "排位赛"
+      ],
+      "description": "赛事：FORMULA 1 MSC CRUISES GRANDE PRÊMIO DE SÃO PAULO 2026\n北京时间：2026-11-08 02:00\n赛道当地时间：2026-11-07 15:00（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-07T19:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:brazil:QUALIFYING",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "São Paulo",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "2791837b74ccd3ad9b47920c240a0ac89e98618995e399dc61fbfb5e5bc6397f",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.341087Z",
+          "url": "https://www.formula1.com/en/racing/2026/brazil"
+        }
+      ],
+      "start_at_utc": "2026-11-07T18:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 巴西大奖赛（圣保罗, São Paulo） | 排位赛",
+      "transparent": false,
+      "uid": "event-3ed17910d6b1f8f4f94b7046c4e1a846@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "正赛"
+      ],
+      "description": "赛事：FORMULA 1 MSC CRUISES GRANDE PRÊMIO DE SÃO PAULO 2026\n北京时间：2026-11-09 01:00\n赛道当地时间：2026-11-08 14:00（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-08T19:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:brazil:RACE",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "São Paulo",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "2791837b74ccd3ad9b47920c240a0ac89e98618995e399dc61fbfb5e5bc6397f",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.341087Z",
+          "url": "https://www.formula1.com/en/racing/2026/brazil"
+        }
+      ],
+      "start_at_utc": "2026-11-08T17:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 巴西大奖赛（圣保罗, São Paulo） | 正赛",
+      "transparent": false,
+      "uid": "event-461aa536600cebca3d5cdddfb9b5a47e@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "排位赛"
+      ],
+      "description": "赛事：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n北京时间：2026-11-21 12:00\n赛道当地时间：2026-11-20 20:00（America/Los_Angeles）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-21T05:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:las-vegas:QUALIFYING",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Las Vegas",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "2ce6ae5090d6755017bbde521fe11be3ccacdb3b82a1b4533ee1d841a947da22",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.368122Z",
+          "url": "https://www.formula1.com/en/racing/2026/las-vegas"
+        }
+      ],
+      "start_at_utc": "2026-11-21T04:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 排位赛",
+      "transparent": false,
+      "uid": "event-27786b8deebd9ab3be1d4707d6a50435@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "正赛"
+      ],
+      "description": "赛事：FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026\n北京时间：2026-11-22 12:00\n赛道当地时间：2026-11-21 20:00（America/Los_Angeles）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-22T06:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:las-vegas:RACE",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Las Vegas",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "2ce6ae5090d6755017bbde521fe11be3ccacdb3b82a1b4533ee1d841a947da22",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.368122Z",
+          "url": "https://www.formula1.com/en/racing/2026/las-vegas"
+        }
+      ],
+      "start_at_utc": "2026-11-22T04:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 拉斯维加斯大奖赛（拉斯维加斯, Las Vegas） | 正赛",
+      "transparent": false,
+      "uid": "event-d471b3aa21fdea9830cb77f5bb060af4@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "排位赛"
+      ],
+      "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2026\n北京时间：2026-11-29 02:00\n赛道当地时间：2026-11-28 21:00（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-28T19:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:qatar:QUALIFYING",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Lusail",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "f456da964fb91e566ebc83905fc6bf9dca4978cb22a59099f409dac23434bd19",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.563205Z",
+          "url": "https://www.formula1.com/en/racing/2026/qatar"
+        }
+      ],
+      "start_at_utc": "2026-11-28T18:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 卡塔尔大奖赛（卢赛尔, Lusail） | 排位赛",
+      "transparent": false,
+      "uid": "event-cf3d31dd39068542a233ff1a65ce7dda@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "正赛"
+      ],
+      "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2026\n北京时间：2026-11-30 00:00\n赛道当地时间：2026-11-29 19:00（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-11-29T18:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:qatar:RACE",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Lusail",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "f456da964fb91e566ebc83905fc6bf9dca4978cb22a59099f409dac23434bd19",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:51.563205Z",
+          "url": "https://www.formula1.com/en/racing/2026/qatar"
+        }
+      ],
+      "start_at_utc": "2026-11-29T16:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 卡塔尔大奖赛（卢赛尔, Lusail） | 正赛",
+      "transparent": false,
+      "uid": "event-c369f3f82304fb576d96e29b1bb584f4@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "排位赛"
+      ],
+      "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026\n北京时间：2026-12-05 22:00\n赛道当地时间：2026-12-05 18:00（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-12-05T15:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:united-arab-emirates:QUALIFYING",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Yas Marina",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "d50ad858fae5cbc1bc2098a12e7b8c1a46a4d514e685f4f75d23a982d2063613",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:53.556071Z",
+          "url": "https://www.formula1.com/en/racing/2026/united-arab-emirates"
+        }
+      ],
+      "start_at_utc": "2026-12-05T14:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 阿布扎比大奖赛（阿布扎比, Abu Dhabi） | 排位赛",
+      "transparent": false,
+      "uid": "event-bcaf3ccb72baa28206d75bed35912df3@panorama.local"
+    },
+    {
+      "alarms": [],
+      "calendar_kind": "F1_SCHEDULE",
+      "categories": [
+        "F1",
+        "正赛"
+      ],
+      "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026\n北京时间：2026-12-06 21:00\n赛道当地时间：2026-12-06 17:00（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
+      "dtstamp": "2026-11-03T05:17:53.616186Z",
+      "end_at_utc": "2026-12-06T15:00:00Z",
+      "end_date_exclusive": null,
+      "end_estimated": false,
+      "event_key": "f1:session:2026:united-arab-emirates:RACE",
+      "event_kind": "F1_SESSION",
+      "last_modified": "2026-11-03T05:17:53.616186Z",
+      "location": "Yas Marina",
+      "result_status": "NOT_AVAILABLE",
+      "sequence": 1,
+      "source_timezone": "UTC",
+      "sources": [
+        {
+          "authority": "Formula 1",
+          "content_hash": "d50ad858fae5cbc1bc2098a12e7b8c1a46a4d514e685f4f75d23a982d2063613",
+          "evidence_id": null,
+          "retrieved_at": "2026-11-03T05:17:53.556071Z",
+          "url": "https://www.formula1.com/en/racing/2026/united-arab-emirates"
+        }
+      ],
+      "start_at_utc": "2026-12-06T13:00:00Z",
+      "start_date": null,
+      "status": "CONFIRMED",
+      "summary": "🏎️ 阿布扎比大奖赛（阿布扎比, Abu Dhabi） | 正赛",
+      "transparent": false,
+      "uid": "event-b0ef7e8faedf504fb01901cb63dc99a1@panorama.local"
     }
   ],
   "version": 1
