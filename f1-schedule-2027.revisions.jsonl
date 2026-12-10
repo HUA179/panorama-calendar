@@ -1,2 +1,3 @@
 {"action": "build", "events": 68, "feed": "f1-schedule", "ics_sha256": "c1d7795dde474de570e4d56878ec7f754bcc85ee8762ed77db532a4092cd8c59", "published_at": "2026-11-29T13:58:35.804109+00:00", "sequence_max": 0, "sequence_min": 0}
 {"action": "build", "events": 68, "feed": "f1-schedule", "ics_sha256": "da7c2256d4baf333f30befc5b0128cbec57aba71d5b9266d5184b24b51689570", "published_at": "2026-12-09T11:35:39.897410+00:00", "sequence_max": 1, "sequence_min": 0}
+{"action": "build", "events": 68, "feed": "f1-schedule", "ics_sha256": "80dae644708a0ec4d75767105426f470d0f453b0a6158355ce16a760787cf7ec", "published_at": "2026-12-10T03:15:03.099301+00:00", "sequence_max": 1, "sequence_min": 0}
