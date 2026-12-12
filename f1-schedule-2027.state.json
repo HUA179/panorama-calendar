@@ -8,23 +8,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 GULF AIR BAHRAIN GRAND PRIX 2027\n北京时间：2027-03-12 23:30\n赛道当地时间：2027-03-12 18:30（Asia/Bahrain）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-03-12T16:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-03-12T16:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:bahrain:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Bahrain",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "c7e83b3d8b10cc67024b647973e5362cc8deb3882dbd80e4780f4199f68d41bf",
+          "content_hash": "d12fe1cb82d1afb1278cd088e17ea18ef21c1b492d01c1b0894afbb9fb2eb9db",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:53.959689Z",
+          "retrieved_at": "2026-12-12T09:42:23.751570Z",
           "url": "https://www.formula1.com/en/racing/2027/bahrain"
         }
       ],
@@ -43,23 +43,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 GULF AIR BAHRAIN GRAND PRIX 2027\n北京时间：2027-03-13 20:00\n赛道当地时间：2027-03-13 15:00（Asia/Bahrain）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-03-13T12:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-03-13T13:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:bahrain:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Bahrain",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "c7e83b3d8b10cc67024b647973e5362cc8deb3882dbd80e4780f4199f68d41bf",
+          "content_hash": "d12fe1cb82d1afb1278cd088e17ea18ef21c1b492d01c1b0894afbb9fb2eb9db",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:53.959689Z",
+          "retrieved_at": "2026-12-12T09:42:23.751570Z",
           "url": "https://www.formula1.com/en/racing/2027/bahrain"
         }
       ],
@@ -218,23 +218,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 MOËT & CHANDON AUSTRALIAN GRAND PRIX 2027\n北京时间：2027-04-02 13:30\n赛道当地时间：2027-04-02 16:30（Australia/Melbourne）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-04-02T06:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-04-02T06:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:australia:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Melbourne",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "e947eb6d3616490e4a5dfe02e6305022e97591c4277d7dd5a651c5357a6a00b7",
+          "content_hash": "c25bc54172cc68eb27b32c068a5b6add45ee0ae74ec479a6a65727f73fc1befd",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:54.489723Z",
+          "retrieved_at": "2026-12-12T09:42:24.000468Z",
           "url": "https://www.formula1.com/en/racing/2027/australia"
         }
       ],
@@ -253,23 +253,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 MOËT & CHANDON AUSTRALIAN GRAND PRIX 2027\n北京时间：2027-04-03 09:00\n赛道当地时间：2027-04-03 12:00（Australia/Melbourne）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-04-03T01:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-04-03T02:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:australia:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Melbourne",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "e947eb6d3616490e4a5dfe02e6305022e97591c4277d7dd5a651c5357a6a00b7",
+          "content_hash": "c25bc54172cc68eb27b32c068a5b6add45ee0ae74ec479a6a65727f73fc1befd",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:54.489723Z",
+          "retrieved_at": "2026-12-12T09:42:24.000468Z",
           "url": "https://www.formula1.com/en/racing/2027/australia"
         }
       ],
@@ -358,23 +358,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 LENOVO JAPANESE GRAND PRIX 2027\n北京时间：2027-04-09 14:30\n赛道当地时间：2027-04-09 15:30（Asia/Tokyo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-04-09T07:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-04-09T07:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:japan:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Suzuka",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "ef40aa38349334d7d5d6f69c3958bf4e352520992a8204b54af1458c8be28b7d",
+          "content_hash": "1f79df81148623d802b421fa21a45a8133de919358a4ad73ea4b5c4783790ff3",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:54.723580Z",
+          "retrieved_at": "2026-12-12T09:42:24.034468Z",
           "url": "https://www.formula1.com/en/racing/2027/japan"
         }
       ],
@@ -393,23 +393,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 LENOVO JAPANESE GRAND PRIX 2027\n北京时间：2027-04-10 10:00\n赛道当地时间：2027-04-10 11:00（Asia/Tokyo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-04-10T02:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-04-10T03:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:japan:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Suzuka",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "ef40aa38349334d7d5d6f69c3958bf4e352520992a8204b54af1458c8be28b7d",
+          "content_hash": "1f79df81148623d802b421fa21a45a8133de919358a4ad73ea4b5c4783790ff3",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:54.723580Z",
+          "retrieved_at": "2026-12-12T09:42:24.034468Z",
           "url": "https://www.formula1.com/en/racing/2027/japan"
         }
       ],
@@ -638,23 +638,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 AWS GRAND PRIX DU CANADA 2027\n北京时间：2027-05-22 04:30\n赛道当地时间：2027-05-21 16:30（America/Toronto）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-05-21T21:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-05-21T21:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:canada:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Montréal",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "3c8430c75eb39fd8835860dcba089ec3fb91c41e1250408edd813901f8939a3e",
+          "content_hash": "12c63f95a3d5390abda54e2c90d4445a5a3dadc8b45bcac1350b4f0b49362ee3",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:57.968417Z",
+          "retrieved_at": "2026-12-12T09:42:24.664412Z",
           "url": "https://www.formula1.com/en/racing/2027/canada"
         }
       ],
@@ -673,23 +673,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 AWS GRAND PRIX DU CANADA 2027\n北京时间：2027-05-23 00:00\n赛道当地时间：2027-05-22 12:00（America/Toronto）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-05-22T16:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-05-22T17:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:canada:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Montréal",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "3c8430c75eb39fd8835860dcba089ec3fb91c41e1250408edd813901f8939a3e",
+          "content_hash": "12c63f95a3d5390abda54e2c90d4445a5a3dadc8b45bcac1350b4f0b49362ee3",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:57.968417Z",
+          "retrieved_at": "2026-12-12T09:42:24.664412Z",
           "url": "https://www.formula1.com/en/racing/2027/canada"
         }
       ],
@@ -778,23 +778,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 LOUIS VUITTON GRAND PRIX DE MONACO 2027\n北京时间：2027-06-04 22:30\n赛道当地时间：2027-06-04 16:30（Europe/Monaco）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-09T11:35:39.842011Z",
-      "end_at_utc": "2027-06-04T15:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-06-04T15:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:monaco:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-09T11:35:39.842011Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Monte Carlo",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "b9d1c00645190dbacfd8b8ab82f3217e468e72c95282b999355012cd31159a17",
+          "content_hash": "4dd852f4f706e8e9029a8f9b2363c6b683a11feeab67d6101fd3e0acff04879f",
           "evidence_id": null,
-          "retrieved_at": "2026-12-09T11:35:35.224761Z",
+          "retrieved_at": "2026-12-12T09:42:24.844792Z",
           "url": "https://www.formula1.com/en/racing/2027/monaco"
         }
       ],
@@ -813,23 +813,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 LOUIS VUITTON GRAND PRIX DE MONACO 2027\n北京时间：2027-06-05 18:00\n赛道当地时间：2027-06-05 12:00（Europe/Monaco）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-06-05T10:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-06-05T11:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:monaco:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Monte Carlo",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "3dcc5179012fbade847e94741044314eebea459ebeeb05c7e75269356ceb2fe5",
+          "content_hash": "4dd852f4f706e8e9029a8f9b2363c6b683a11feeab67d6101fd3e0acff04879f",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:58.222182Z",
+          "retrieved_at": "2026-12-12T09:42:24.844792Z",
           "url": "https://www.formula1.com/en/racing/2027/monaco"
         }
       ],
@@ -988,23 +988,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 TAG HEUER BRITISH GRAND PRIX 2027\n北京时间：2027-07-02 23:30\n赛道当地时间：2027-07-02 16:30（Europe/London）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-07-02T16:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-07-02T16:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:great-britain:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Silverstone",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "d5ec0dffe0e7013d158a6739c2044377c4131ef226b3cd13a78f7e17deb528a2",
+          "content_hash": "3733c7244157ca8fde3f5346203ab30ed55dcdc701d4a05f2631a485dfcb737d",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:58.830619Z",
+          "retrieved_at": "2026-12-12T09:42:25.285182Z",
           "url": "https://www.formula1.com/en/racing/2027/great-britain"
         }
       ],
@@ -1023,23 +1023,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 TAG HEUER BRITISH GRAND PRIX 2027\n北京时间：2027-07-03 19:00\n赛道当地时间：2027-07-03 12:00（Europe/London）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-07-03T11:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-07-03T12:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:great-britain:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Silverstone",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "d5ec0dffe0e7013d158a6739c2044377c4131ef226b3cd13a78f7e17deb528a2",
+          "content_hash": "3733c7244157ca8fde3f5346203ab30ed55dcdc701d4a05f2631a485dfcb737d",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:58.830619Z",
+          "retrieved_at": "2026-12-12T09:42:25.285182Z",
           "url": "https://www.formula1.com/en/racing/2027/great-britain"
         }
       ],
@@ -1338,23 +1338,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 PIRELLI GRAN PREMIO D'ITALIA 2027\n北京时间：2027-09-03 22:30\n赛道当地时间：2027-09-03 16:30（Europe/Rome）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-09-03T15:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-09-03T15:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:italy:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Monza",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "01bf4e0490fe1472a93855c051c3cc86f62fb8d78d5b273fa387b445b0126a7f",
+          "content_hash": "e397fadb1831348d5cf2b96bc98b865976611652b1e4895615488b3ddb5ebbd5",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:59.792235Z",
+          "retrieved_at": "2026-12-12T09:42:25.901037Z",
           "url": "https://www.formula1.com/en/racing/2027/italy"
         }
       ],
@@ -1373,23 +1373,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 PIRELLI GRAN PREMIO D'ITALIA 2027\n北京时间：2027-09-04 18:00\n赛道当地时间：2027-09-04 12:00（Europe/Rome）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-09-04T10:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-09-04T11:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:italy:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Monza",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "01bf4e0490fe1472a93855c051c3cc86f62fb8d78d5b273fa387b445b0126a7f",
+          "content_hash": "e397fadb1831348d5cf2b96bc98b865976611652b1e4895615488b3ddb5ebbd5",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:14:59.792235Z",
+          "retrieved_at": "2026-12-12T09:42:25.901037Z",
           "url": "https://www.formula1.com/en/racing/2027/italy"
         }
       ],
@@ -1898,23 +1898,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 HEINEKEN GRANDE PRÊMIO DE SÃO PAULO 2027\n北京时间：2027-11-06 02:30\n赛道当地时间：2027-11-05 15:30（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-11-05T19:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-11-05T19:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:brazil:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "São Paulo",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "387de02cad5d1490787c2995a86e31098ae9d38014dc36ee0fd461299262abed",
+          "content_hash": "85810cde08f46627fc78f49be0b3dae587c261e43a2c5ebb84e4e47b93316087",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:01.911906Z",
+          "retrieved_at": "2026-12-12T09:42:27.243915Z",
           "url": "https://www.formula1.com/en/racing/2027/brazil"
         }
       ],
@@ -1933,23 +1933,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 HEINEKEN GRANDE PRÊMIO DE SÃO PAULO 2027\n北京时间：2027-11-06 22:00\n赛道当地时间：2027-11-06 11:00（America/Sao_Paulo）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-11-06T14:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-11-06T15:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:brazil:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "São Paulo",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "387de02cad5d1490787c2995a86e31098ae9d38014dc36ee0fd461299262abed",
+          "content_hash": "85810cde08f46627fc78f49be0b3dae587c261e43a2c5ebb84e4e47b93316087",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:01.911906Z",
+          "retrieved_at": "2026-12-12T09:42:27.243915Z",
           "url": "https://www.formula1.com/en/racing/2027/brazil"
         }
       ],
@@ -2108,23 +2108,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2027\n北京时间：2027-12-04 01:30\n赛道当地时间：2027-12-03 20:30（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-12-03T18:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-12-03T18:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:qatar:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Lusail",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "ab75901f02080661cb04132ef9b394db6915703bf2270c26e792d57e9d1fe23c",
+          "content_hash": "4d2364473b32bbc4fe1d528dcf21cd06155e7b9294b8c21e77f75f4d98350b6c",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:02.733551Z",
+          "retrieved_at": "2026-12-12T09:42:27.299020Z",
           "url": "https://www.formula1.com/en/racing/2027/qatar"
         }
       ],
@@ -2143,23 +2143,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2027\n北京时间：2027-12-04 22:00\n赛道当地时间：2027-12-04 17:00（Asia/Qatar）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-12-04T14:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-12-04T15:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:qatar:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Lusail",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "ab75901f02080661cb04132ef9b394db6915703bf2270c26e792d57e9d1fe23c",
+          "content_hash": "4d2364473b32bbc4fe1d528dcf21cd06155e7b9294b8c21e77f75f4d98350b6c",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:02.733551Z",
+          "retrieved_at": "2026-12-12T09:42:27.299020Z",
           "url": "https://www.formula1.com/en/racing/2027/qatar"
         }
       ],
@@ -2248,23 +2248,23 @@
         "冲刺排位赛"
       ],
       "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2027\n北京时间：2027-12-10 21:30\n赛道当地时间：2027-12-10 17:30（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-12-10T14:30:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-12-10T14:14:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:united-arab-emirates:SPRINT_QUALIFYING",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Yas Marina",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "1b303eca771b3c52fed095986005881d82fe6d5cd4d1153c17b5b81093f96588",
+          "content_hash": "b4f57c32cf9c8c09340e83ff9d0dc9a5844d47e2ae799f2e8b759a9f6fb9223d",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:02.953877Z",
+          "retrieved_at": "2026-12-12T09:42:27.486391Z",
           "url": "https://www.formula1.com/en/racing/2027/united-arab-emirates"
         }
       ],
@@ -2283,23 +2283,23 @@
         "冲刺赛"
       ],
       "description": "赛事：FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2027\n北京时间：2027-12-11 18:00\n赛道当地时间：2027-12-11 14:00（Asia/Dubai）\n来源：Formula 1 官方分站赛历",
-      "dtstamp": "2026-12-10T03:15:03.059318Z",
-      "end_at_utc": "2027-12-11T10:44:00Z",
+      "dtstamp": "2026-12-12T09:42:27.872677Z",
+      "end_at_utc": "2027-12-11T11:00:00Z",
       "end_date_exclusive": null,
       "end_estimated": false,
       "event_key": "f1:session:2027:united-arab-emirates:SPRINT",
       "event_kind": "F1_SESSION",
-      "last_modified": "2026-12-10T03:15:03.059318Z",
+      "last_modified": "2026-12-12T09:42:27.872677Z",
       "location": "Yas Marina",
       "result_status": "NOT_AVAILABLE",
-      "sequence": 1,
+      "sequence": 2,
       "source_timezone": "UTC",
       "sources": [
         {
           "authority": "Formula 1",
-          "content_hash": "1b303eca771b3c52fed095986005881d82fe6d5cd4d1153c17b5b81093f96588",
+          "content_hash": "b4f57c32cf9c8c09340e83ff9d0dc9a5844d47e2ae799f2e8b759a9f6fb9223d",
           "evidence_id": null,
-          "retrieved_at": "2026-12-10T03:15:02.953877Z",
+          "retrieved_at": "2026-12-12T09:42:27.486391Z",
           "url": "https://www.formula1.com/en/racing/2027/united-arab-emirates"
         }
       ],
