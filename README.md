@@ -41,7 +41,7 @@ python -m venv .venv
 | 广西假期 | 绿 | 自治区级地方假期 |
 | 国家纪念日 | — | 国家正式设立、有明确日期；非放假日，不提醒 |
 | F1 赛历 | 黑 | 排位赛、冲刺排位赛、冲刺赛、正赛（不含练习赛） |
-| F1 战报 | — | 赛后中文短摘要 + 发车顺位 + 最终排名 |
+| F1 战报 | — | 排位赛杆位 + 冲刺赛/正赛领奖台 + 完赛/退赛统计 + 赛后中文短摘要 + 来源链接 |
 
 ## 目录结构
 
@@ -73,7 +73,7 @@ python -m venv .venv
 
 ```bash
 python -m pytest tests                              # 全部测试
-python -m ruff check src tests                      # 静态检查
+python -m ruff check src tests scripts bootstrap.py  # 静态检查
 python -m panorama_calendar build --year 2026        # 生成三类静态订阅
 python -m panorama_calendar f1-schedule --year 2026  # 从 F1 官方页面生成赛历
 python -m panorama_calendar f1-report --year 2026    # 生成已完赛分站的战报
@@ -97,11 +97,11 @@ UID 与赛历完全独立。`dist/f1-reports-{year}.state.json` 保存上次发�
 
 里程碑 A（ICS 内核）、B（全国假期 / 广西 / 纪念日三类订阅）、C（F1 官方赛历 + 战报）、
 D（云端自动更新闭环）均已完成，iPhone 真机 VALARM 验证已通过。
-2026 赛季真实构建：赛历 23 站 / 58 个 Session，战报 19 个已完赛分站。
-当前共 158 项测试全绿。
+线上现发布 8 份订阅：2026 赛季五类全量（全国假期 13 / 广西假期 1 / 纪念日 18 / F1 赛历 23 站 58 个 Session / F1 战报 21 个已完赛分站）；2027 年全国假期（12）、纪念日（18）、F1 赛历（24 站 / 68 个 Session），广西 2027 与 2027 战报待官方公布及开赛后补录。
+当前共 241 项测试全绿。
 
-云端链路：GitHub Actions 每 6 小时构建 → Cloudflare Pages 发布 →
-`calendar-state` 分支持久化修订状态（线上 ICS 作为 `SEQUENCE` 兜底下限）。
+云端链路：GitHub Actions 每 6 小时构建 → 构建前 `sync-floors` 从线上 `pages.dev` 同步更高 `SEQUENCE` 下限 → Cloudflare Pages 发布 →
+`calendar-state` 分支持久化修订状态。
 订阅地址形如 `https://panorama-calendar.pages.dev/f1-schedule-2026.ics`。
 入口页：`https://panorama-calendar.pages.dev/`。内容未变时云端不会产生空提交。
 部署与回滚步骤见 `交接说明-进度与续接.md` 第 7.5 节。

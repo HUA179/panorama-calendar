@@ -19,7 +19,7 @@ python bootstrap.py
 | `python bootstrap.py --verify` | 环境已装好，只验证 |
 | `python bootstrap.py --offline` | 完全不联网，只跑测试和 lint |
 
-要求 Python 3.12+（开发机是 3.13）。**测试不需要联网**——Jolpica 相关用例用 `respx` 拦截。
+要求 Python 3.12+（开发机是 3.13）。**测试不需要联网**——HTTP / Jolpica 相关用例用 `httpx.MockTransport` 拦截。
 
 ## 2. 项目是什么
 
@@ -50,12 +50,12 @@ python bootstrap.py
 | 广西假期 | 自治区级、官方明确适用的公共假期 | 市县级、特定单位/人群假期 |
 | 国家纪念日 | 国家正式设立且有明确日期 | 地方性活动（如武汉沦陷日）、不标放假、不加提醒 |
 | F1 赛历 | 排位赛、冲刺排位赛、冲刺赛、正赛 | **练习赛、季前测试** |
-| F1 战报 | 赛后中文短摘要 + 发车顺位 + 最终排名 | 转载全文/图片/Logo；罚退不改开赛时间 |
+| F1 战报 | 排位赛杆位 + 冲刺赛/正赛领奖台 + 完赛/退赛统计 + 赛后中文短摘要 + 来源链接 | 转载全文/图片/Logo；罚退不改开赛时间 |
 
 ## 5. 代码规范
 
 - 类型注解 + docstring（Args / Returns / Raises）齐全，函数不裸奔。
-- Ruff 必须全绿：`ruff check src tests`（规则集 `E,F,I,B,UP,ANN`，忽略 `ANN401,B008`）。
+- Ruff 必须全绿：`ruff check src tests scripts bootstrap.py`（规则集 `E,F,I,B,UP,ANN`，忽略 `ANN401,B008`）。
 - 测试用 pytest，随机输入用 Hypothesis。新增解析逻辑必须配黄金样本测试。
 - 提交前跑一遍 `python bootstrap.py --verify`，三绿才收工。
 
