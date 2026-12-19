@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from panorama_calendar.models import Alarm, EventKind, EventRecord
 from panorama_calendar.models.enums import CalendarKind
 from panorama_calendar.models.source import SourceReference
+from panorama_calendar.services.revision import resolve_utc_now
 from panorama_calendar.sources.datasets import HolidayDataset, HolidayPeriod
 
 CALENDAR_CATEGORY: dict[CalendarKind, str] = {
@@ -106,7 +107,7 @@ def build_holiday_events(
     Returns:
         Rest-period events followed by adjustment-workday events.
     """
-    stamp = (now or datetime.now(UTC)).astimezone(UTC)
+    stamp = resolve_utc_now(now)
     source = _source_reference(dataset)
     category = CALENDAR_CATEGORY[dataset.calendar_kind]
     prefix = dataset.calendar_kind.value.lower()

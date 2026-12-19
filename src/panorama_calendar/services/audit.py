@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
+
+from panorama_calendar.services.revision import resolve_utc_now
 
 _TAIL_CHUNK_BYTES = 8192
 
@@ -44,7 +46,7 @@ def _last_record(path: Path) -> dict[str, object] | None:
         return None
     try:
         lines = _read_tail_lines(path)
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
     for line in reversed(lines):
         line = line.strip()
@@ -82,7 +84,7 @@ def append_publish_record(
         previous = _last_record(path)
         if previous is not None and previous.get("ics_sha256") == record["ics_sha256"]:
             return False
-    stamp = (now or datetime.now(UTC)).astimezone(UTC)
+    stamp = resolve_utc_now(now)
     payload = {"published_at": stamp.isoformat(), **record}
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="\n") as handle:

@@ -1,7 +1,7 @@
 """Convert authoritative F1 sessions into independently revised timed events."""
 
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from panorama_calendar.models import (
@@ -12,7 +12,7 @@ from panorama_calendar.models import (
     SessionKind,
 )
 from panorama_calendar.models.f1 import F1Session
-from panorama_calendar.services.revision import reconcile_events
+from panorama_calendar.services.revision import reconcile_events, resolve_utc_now
 from panorama_calendar.sources.f1_metadata import F1EventDisplay, load_f1_event_names
 
 _SESSION_LABELS = {
@@ -94,6 +94,6 @@ def build_f1_schedule_events(
     return reconcile_events(
         previous_events,
         [*candidates, *retained],
-        now=now or datetime.now(UTC),
+        now=resolve_utc_now(now),
         minimum_sequences=minimum_sequences,
     )

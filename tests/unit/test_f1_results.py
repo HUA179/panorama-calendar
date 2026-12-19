@@ -317,3 +317,55 @@ def test_client_only_fetches_from_the_official_results_namespace() -> None:
     finally:
         client.close()
     assert calls == []
+
+
+def test_composite_and_prefix_hidden_classes_are_not_suppressed() -> None:
+    """Only the exact ``md:hidden`` token hides a responsive driver code."""
+    row = (
+        "<tr><td>1</td><td>44</td>"
+        '<td><span class="sm:md:hidden">Lewis </span>'
+        '<span class="md:hidden-x">Hamilton</span>'
+        '<span class="md:hidden">HAM</span></td>'
+        "<td>Ferrari</td><td>58</td><td>1:30:00.000</td><td>25</td></tr>"
+    )
+    parsed = parse_race_result(_result_page([row]), RESULT_URL)
+    assert parsed is not None
+    entries, _ = parsed
+    assert entries[0].driver == "Lewis Hamilton"
+    assert entries[0].code == "HAM"
+
+
+def test_orphan_td_outside_tr_is_ignored() -> None:
+    """Malformed HTML with a stray cell outside a row must not raise IndexError."""
+    html = (
+        f"<html><table><td>stray</td><tbody>{_RESULT_HEADER}"
+        f"{_result_row('1', '1', 'Max', 'Verstappen', 'VER', 'Red Bull', '50', '1:20:00', '25')}"
+        "</tbody></table></html>"
+    )
+    parsed = parse_race_result(html, RESULT_URL)
+    assert parsed is not None
+    entries, _ = parsed
+    assert len(entries) == 1
+    assert entries[0].driver == "Max Verstappen"
+
+
+def test_half_points_are_parsed_and_negative_rejected() -> None:
+    """Shortened races can award fractional points, while negatives fail."""
+    half = _result_row(
+        "1", "1", "Max", "Verstappen", "VER", "Red Bull", "10", "0:20:00", "12.5"
+    )
+    parsed = parse_race_result(_result_page([half]), RESULT_URL)
+    assert parsed is not None
+    entries, _ = parsed
+    assert entries[0].points == 12.5
+
+    negative = _result_row(
+        "1", "1", "Max", "Verstappen", "VER", "Red Bull", "10", "0:20:00", "-1"
+    )
+    with pytest.raises(F1ResultsError, match="invalid points value"):
+        parse_race_result(_result_page([negative]), RESULT_URL)
+
+
+def test_results_url_is_official_rejects_relative_path() -> None:
+    """A relative path must not be auto-completed into an official URL."""
+    assert results_url_is_official("/en/results/2026/races") is False

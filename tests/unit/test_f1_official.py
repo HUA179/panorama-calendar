@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime
 
+import httpx
 import pytest
 
 from panorama_calendar.models import SessionKind
 from panorama_calendar.sources.f1_official import (
+    F1OfficialClient,
     F1SourceError,
     discover_f1_event_urls,
     parse_f1_event_page,
@@ -106,3 +109,51 @@ def test_season_discovery_excludes_testing_and_foreign_links() -> None:
     </html>
     """
     assert discover_f1_event_urls(html, 2026) == [URL]
+
+
+def test_invalid_unrelated_json_ld_block_is_skipped(caplog: pytest.LogCaptureFixture) -> None:
+    """A broken unrelated JSON-LD script warns without hiding the valid SportsEvent."""
+    html = f'<script type="application/ld+json">{{broken</script>{_event_page()}'
+    with caplog.at_level(logging.WARNING):
+        sessions = parse_f1_event_page(
+            html,
+            season=2026,
+            url=URL,
+            circuit_timezones={"brazil": "America/Sao_Paulo"},
+            retrieved_at=datetime(2026, 11, 2, tzinfo=UTC),
+        )
+    assert len(sessions) == 4
+    assert "Skipping invalid JSON-LD block" in caplog.text
+
+
+def test_fetch_schedule_retries_503_and_keeps_injected_client_open(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Transient 503 responses retry and injected httpx clients are never closed."""
+    from panorama_calendar.sources import _http
+
+    monkeypatch.setattr(_http.time, "sleep", lambda _seconds: None)
+    attempts: dict[str, int] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        target = str(request.url)
+        attempts[target] = attempts.get(target, 0) + 1
+        if target == "https://www.formula1.com/en/racing/2026":
+            if attempts[target] == 1:
+                return httpx.Response(503, request=request)
+            index_html = (
+                "<html><title>2026 FIA Formula One World Championship</title>"
+                '<a href="/en/racing/2026/brazil">Brazil</a></html>'
+            )
+            return httpx.Response(200, text=index_html, request=request)
+        if target == URL:
+            return httpx.Response(200, text=_event_page(), request=request)
+        return httpx.Response(404, request=request)
+
+    http_client = httpx.Client(transport=httpx.MockTransport(handler))
+    with F1OfficialClient(http_client) as client:
+        sessions = client.fetch_schedule(2026, min_rounds=1)
+
+    assert len(sessions) == 4
+    assert attempts["https://www.formula1.com/en/racing/2026"] == 2
+    assert http_client.is_closed is False

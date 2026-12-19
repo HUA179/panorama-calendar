@@ -42,11 +42,19 @@ class Probe:
     url: str
 
 
-PROBES: tuple[Probe, ...] = (
-    Probe("Formula 1 官方赛历", "https://www.formula1.com/en/racing/2026"),
-    Probe("Formula 1 成绩索引", "https://www.formula1.com/en/results/2026/races"),
-    Probe("FIA 文件库", "https://www.fia.com/documents"),
-)
+DEFAULT_YEARS: tuple[int, ...] = (2026, 2027)
+
+
+def build_probes(years: list[int]) -> list[Probe]:
+    """Build F1 schedule/results probes per year plus the shared FIA library probe."""
+    probes: list[Probe] = []
+    for year in dict.fromkeys(years):
+        probes.append(Probe(f"Formula 1 官方赛历 ({year})", f"https://www.formula1.com/en/racing/{year}"))
+        probes.append(
+            Probe(f"Formula 1 成绩索引 ({year})", f"https://www.formula1.com/en/results/{year}/races")
+        )
+    probes.append(Probe("FIA 文件库", "https://www.fia.com/documents"))
+    return probes
 
 
 def probe(client: httpx.Client, item: Probe) -> tuple[bool, str]:
@@ -76,11 +84,25 @@ def main() -> int:
         help="Append the table to this file (usually $GITHUB_STEP_SUMMARY)",
     )
     parser.add_argument(
+        "--year",
+        type=int,
+        action="append",
+        default=None,
+        help="F1 season(s) to probe; repeatable. Defaults to CALENDAR_YEAR or 2026 & 2027",
+    )
+    parser.add_argument(
         "--strict",
         action="store_true",
         help="Exit non-zero when any source is unreachable",
     )
     args = parser.parse_args()
+
+    if args.year:
+        years = args.year
+    else:
+        env_year = os.environ.get("CALENDAR_YEAR", "").strip()
+        years = [int(env_year)] if env_year.isdigit() else list(DEFAULT_YEARS)
+    probes = build_probes(years)
 
     rows: list[tuple[str, bool, str]] = []
     with httpx.Client(
@@ -88,7 +110,7 @@ def main() -> int:
         follow_redirects=True,
         headers={"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"},
     ) as client:
-        for item in PROBES:
+        for item in probes:
             ok, detail = probe(client, item)
             rows.append((item.label, ok, detail))
             print(f"[{'PASS' if ok else 'FAIL'}] {item.label}: {detail}")

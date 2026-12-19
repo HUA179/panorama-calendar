@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -9,7 +10,8 @@ from zoneinfo import ZoneInfo
 import httpx
 import typer
 
-from panorama_calendar.ics import render_calendar, validate_ics_bytes
+from panorama_calendar.ics import render_calendar
+from panorama_calendar.ics.validator import ICSValidationError
 from panorama_calendar.models import (
     Alarm,
     CalendarKind,
@@ -21,7 +23,6 @@ from panorama_calendar.models import (
 )
 from panorama_calendar.models.f1 import (
     F1GridEntry,
-    F1QualifyingEntry,
     F1RaceReport,
     F1ResultEntry,
     F1Session,
@@ -34,7 +35,7 @@ from panorama_calendar.pipelines import (
     build_holiday_events,
     build_memorial_events,
 )
-from panorama_calendar.publishing import CalendarArtifact, write_calendar
+from panorama_calendar.publishing import CalendarArtifact, atomic_write_bytes, write_calendar
 from panorama_calendar.services.audit import append_publish_record
 from panorama_calendar.services.event_state import (
     EventStateError,
@@ -44,6 +45,7 @@ from panorama_calendar.services.event_state import (
 from panorama_calendar.services.feed_snapshot import (
     FeedSnapshotError,
     read_published_sequences,
+    sync_remote_feed_floor,
 )
 from panorama_calendar.services.guardrails import PublishGuardError
 from panorama_calendar.services.revision import reconcile_events
@@ -72,24 +74,53 @@ logger = logging.getLogger(__name__)
 
 app = typer.Typer(help="Personal panorama calendar tools")
 
+@dataclass(frozen=True, slots=True)
+class FeedSpec:
+    """Single source of truth for feed names, filenames and calendar titles."""
+
+    slug: str
+    kind: CalendarKind
+    calendar_name: str
+    short_alias: str | None = None
+
+    @property
+    def filename_pattern(self) -> str:
+        """Return the year-templated ICS filename."""
+        return f"{self.slug}-{{year}}.ics"
+
+
+FEED_SPECS: tuple[FeedSpec, ...] = (
+    FeedSpec("cn-holidays", CalendarKind.CN_HOLIDAY, "全国假期｜法定节假日与调休", "cn"),
+    FeedSpec("guangxi-holidays", CalendarKind.GX_HOLIDAY, "广西假期", "gx"),
+    FeedSpec("memorial-days", CalendarKind.MEMORIAL, "国家纪念日", "memorial"),
+    FeedSpec("f1-reports", CalendarKind.F1_REPORT, "F1 战报｜正赛成绩"),
+    FeedSpec("f1-schedule", CalendarKind.F1_SCHEDULE, "F1 赛历｜排位赛、冲刺赛与正赛"),
+)
+FEED_SPECS_BY_SLUG: dict[str, FeedSpec] = {spec.slug: spec for spec in FEED_SPECS}
+
 CALENDAR_SPECS: dict[str, tuple[CalendarKind, str, str]] = {
-    "cn": (
-        CalendarKind.CN_HOLIDAY,
-        "全国假期｜法定节假日与调休",
-        "cn-holidays-{year}.ics",
-    ),
-    "gx": (CalendarKind.GX_HOLIDAY, "广西假期", "guangxi-holidays-{year}.ics"),
-    "memorial": (CalendarKind.MEMORIAL, "国家纪念日", "memorial-days-{year}.ics"),
+    spec.short_alias: (spec.kind, spec.calendar_name, spec.filename_pattern)
+    for spec in FEED_SPECS
+    if spec.short_alias is not None
 }
+
+_RESULTS_GRACE_PERIOD = timedelta(hours=4)
+
+
+def _utc_now() -> datetime:
+    """Return the current UTC instant (monkeypatched in deterministic tests)."""
+    return datetime.now(UTC)
 
 
 @app.callback()
 def main() -> None:
-    """Root callback keeps the app a command group.
+    """Root callback keeps the app a command group and configures logging.
 
     Without it Typer collapses a single-command app into the root command,
     which breaks the documented ``python -m panorama_calendar demo`` form.
     """
+    if not logging.getLogger().handlers:
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 
 @app.command()
@@ -119,15 +150,7 @@ def demo(
 
     events = [_demo_event(event_date) for event_date in event_dates]
     data = render_calendar(events, "全国假期｜VALARM 验证")
-    validate_ics_bytes(data)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_name(f"{output.name}.tmp")
-    try:
-        temporary.write_bytes(data)
-        temporary.replace(output)
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+    atomic_write_bytes(output, data)
     typer.echo(f"Generated: {output.resolve()} ({len(events)} event(s))")
     for event_date in event_dates:
         alarm_date = event_date - timedelta(days=1)
@@ -182,7 +205,9 @@ def build(
     out: Path = typer.Option(Path("dist"), "--out", "-o", help="Output directory"),
 ) -> None:
     """Build one or more subscription feeds from the packaged datasets."""
-    target_year = year or date.today().year
+    target_year = date.today().year if year is None else year
+    if not 1949 <= target_year <= 2100:
+        raise typer.BadParameter("year must be between 1949 and 2100")
     selected = list(CALENDAR_SPECS) if calendar == "all" else [calendar]
     unknown = [name for name in selected if name not in CALENDAR_SPECS]
     if unknown:
@@ -216,6 +241,7 @@ def build(
             PublishGuardError,
             EventStateError,
             FeedSnapshotError,
+            ICSValidationError,
         ) as error:
             failures += 1
             typer.echo(f"[FAILED] {name}: {error}", err=True)
@@ -281,7 +307,7 @@ def f1_schedule(
             )
             artifact = write_calendar(
                 events,
-                "F1 赛历｜排位赛、冲刺赛与正赛",
+                FEED_SPECS_BY_SLUG["f1-schedule"].calendar_name,
                 output,
                 calendar_kind=CalendarKind.F1_SCHEDULE,
             )
@@ -295,6 +321,7 @@ def f1_schedule(
         PublishGuardError,
         EventStateError,
         FeedSnapshotError,
+        ICSValidationError,
     ) as error:
         typer.echo(f"[FAILED] f1-schedule: {error}", err=True)
         raise typer.Exit(code=1) from error
@@ -334,19 +361,7 @@ def _fetch_pole(
     if leader is None:
         label = "sprint qualifying" if sprint else "qualifying"
         raise F1ResultsError(f"{slug}: {label} classification has no position 1")
-    return _qualifying_leader_to_pole(leader), source
-
-
-def _qualifying_leader_to_pole(leader: F1QualifyingEntry) -> F1GridEntry:
-    """Keep only what a report needs from the fastest qualifier."""
-    return F1GridEntry(
-        position=1,
-        car_number=leader.car_number,
-        driver=leader.driver,
-        code=leader.code,
-        team=leader.team,
-        time=leader.best_time,
-    )
+    return leader.as_pole(), source
 
 
 def _collect_round_report(
@@ -354,6 +369,7 @@ def _collect_round_report(
     year: int,
     session: F1Session,
     race_date: date,
+    now_utc: datetime,
     links: dict[str, F1RoundLink],
     sprint_rounds: set[str],
     registry: FiaEventRegistry,
@@ -366,6 +382,7 @@ def _collect_round_report(
         year: Championship season.
         session: Official race session metadata.
         race_date: Local race date at the circuit.
+        now_utc: Current UTC instant used for the post-race listing grace window.
         links: Mapping from round slug to official results link.
         sprint_rounds: Set of round slugs that include a sprint race.
         registry: Reviewed FIA event title registry and slug aliases.
@@ -379,6 +396,10 @@ def _collect_round_report(
     slug = session.event_id
     link = links.get(slug) or links.get(registry.aliases.get(slug, ""))
     if link is None:
+        grace_deadline = (session.end_at_utc or session.start_at_utc) + _RESULTS_GRACE_PERIOD
+        if now_utc <= grace_deadline:
+            typer.echo(f"[SKIP] {slug}: official results page not listed yet")
+            return None, None
         return None, "no official results page"
     try:
         fetched = results.fetch_race_result(link)
@@ -411,6 +432,8 @@ def _collect_round_report(
         if sprint_fetched is None:
             return None, "sprint weekend has no sprint classification"
         sprint_entries, sprint_source = sprint_fetched
+        if not sprint_entries:
+            return None, "sprint classification page is empty"
         try:
             sprint_pole, sprint_pole_source = _fetch_pole(results, link, slug, sprint=True)
         except (F1ResultsError, httpx.HTTPError) as error:
@@ -426,23 +449,26 @@ def _collect_round_report(
     if status is ResultStatus.NOT_AVAILABLE:
         status, fia_url = ResultStatus.PROVISIONAL, None
 
-    report = F1RaceReport(
-        season=year,
-        event_id=slug,
-        grand_prix_name=fia_title,
-        official_name=session.grand_prix_name,
-        race_date=race_date,
-        status=status,
-        results=entries,
-        result_source=result_source,
-        pole=pole,
-        pole_source=pole_source,
-        sprint_results=sprint_entries,
-        sprint_source=sprint_source,
-        sprint_pole=sprint_pole,
-        sprint_pole_source=sprint_pole_source,
-        fia_classification_url=fia_url,
-    )
+    try:
+        report = F1RaceReport(
+            season=year,
+            event_id=slug,
+            grand_prix_name=fia_title,
+            official_name=session.grand_prix_name,
+            race_date=race_date,
+            status=status,
+            results=entries,
+            result_source=result_source,
+            pole=pole,
+            pole_source=pole_source,
+            sprint_results=sprint_entries,
+            sprint_source=sprint_source,
+            sprint_pole=sprint_pole,
+            sprint_pole_source=sprint_pole_source,
+            fia_classification_url=fia_url,
+        )
+    except ValueError as error:
+        return None, f"invalid report data: {error}"
     return report, None
 
 
@@ -480,30 +506,36 @@ def f1_report(
                 for session in sessions
                 if session.session_kind is SessionKind.SPRINT
             }
-            links = {link.event_id: link for link in results.fetch_round_links(year)}
-            if event:
-                unknown = [slug for slug in event if slug not in races]
+            unique_events = list(dict.fromkeys(event))
+            if unique_events:
+                unknown = [slug for slug in unique_events if slug not in races]
                 if unknown:
                     raise typer.BadParameter(
                         f"unknown event {unknown[0]!r}; known rounds: {', '.join(sorted(races))}"
                     )
-                targets = [races[slug] for slug in event]
+                targets = [races[slug] for slug in unique_events]
             else:
                 targets = sorted(races.values(), key=lambda session: session.start_at_utc)
 
             previous = load_event_state(state_path)
-            today = datetime.now(UTC).date()
+            now_utc = _utc_now()
+            links = (
+                {link.event_id: link for link in results.fetch_round_links(year)}
+                if any(session.start_at_utc <= now_utc for session in targets)
+                else {}
+            )
 
             for session in targets:
                 slug = session.event_id
                 race_date = _race_local_date(session)
-                if race_date > today:
+                if session.start_at_utc > now_utc:
                     typer.echo(f"[SKIP] {slug}: race on {race_date} has not run yet")
                     continue
                 report, failure = _collect_round_report(
                     year=year,
                     session=session,
                     race_date=race_date,
+                    now_utc=now_utc,
                     links=links,
                     sprint_rounds=sprint_rounds,
                     registry=registry,
@@ -540,7 +572,7 @@ def f1_report(
             )
             artifact = write_calendar(
                 events,
-                "F1 战报｜正赛成绩",
+                FEED_SPECS_BY_SLUG["f1-reports"].calendar_name,
                 output,
                 calendar_kind=CalendarKind.F1_REPORT,
             )
@@ -555,6 +587,7 @@ def f1_report(
         EventStateError,
         FeedSnapshotError,
         PublishGuardError,
+        ICSValidationError,
         httpx.HTTPError,
     ) as error:
         typer.echo(f"[FAILED] f1-report: {error}", err=True)
@@ -567,32 +600,44 @@ def f1_report(
 
 
 ROLLBACK_FEEDS: dict[str, tuple[CalendarKind, str, str]] = {
-    "cn-holidays": (
-        CalendarKind.CN_HOLIDAY,
-        "cn-holidays-{year}",
-        "全国假期｜法定节假日与调休",
-    ),
-    "guangxi-holidays": (
-        CalendarKind.GX_HOLIDAY,
-        "guangxi-holidays-{year}",
-        "广西假期",
-    ),
-    "memorial-days": (
-        CalendarKind.MEMORIAL,
-        "memorial-days-{year}",
-        "国家纪念日",
-    ),
-    "f1-reports": (
-        CalendarKind.F1_REPORT,
-        "f1-reports-{year}",
-        "F1 战报｜正赛成绩",
-    ),
-    "f1-schedule": (
-        CalendarKind.F1_SCHEDULE,
-        "f1-schedule-{year}",
-        "F1 赛历｜排位赛、冲刺赛与正赛",
-    ),
+    spec.slug: (spec.kind, f"{spec.slug}-{{year}}", spec.calendar_name)
+    for spec in FEED_SPECS
 }
+
+
+@app.command("sync-floors")
+def sync_floors(
+    base_url: str = typer.Option(..., "--base-url", help="Published HTTPS base URL"),
+    year: list[int] = typer.Option(
+        [],
+        "--year",
+        "-y",
+        help="Year(s) to sync from the live site; defaults to local ICS files or current year",
+    ),
+    out: Path = typer.Option(Path("dist"), "--out", "-o", help="Output directory"),
+) -> None:
+    """Pull higher SEQUENCE baselines from the live published feeds."""
+    if year:
+        targets = [
+            spec.filename_pattern.format(year=target_year)
+            for target_year in dict.fromkeys(year)
+            for spec in FEED_SPECS
+        ]
+    else:
+        existing = sorted(path.name for path in out.glob("*.ics")) if out.is_dir() else []
+        targets = existing or [
+            spec.filename_pattern.format(year=date.today().year) for spec in FEED_SPECS
+        ]
+    synced = 0
+    try:
+        for filename in targets:
+            if sync_remote_feed_floor(base_url, filename, out / filename):
+                synced += 1
+                typer.echo(f"[SYNCED] {filename}")
+    except ValueError as error:
+        typer.echo(f"[FAILED] sync-floors: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(f"sync-floors complete: {synced} feed(s) updated")
 
 
 @app.command("rollback")
@@ -602,11 +647,21 @@ def rollback(
     from_state: Path = typer.Option(
         ...,
         "--from-state",
-        help="Older state snapshot, e.g. written by 'git show <sha>:dist/...state.json'",
+        help="Older state snapshot, e.g. written by 'git show <sha>:<feed>-<year>.state.json'",
     ),
     out: Path = typer.Option(Path("dist"), "--out", "-o", help="Output directory"),
     dry_run: bool = typer.Option(
         False, "--dry-run", help="Print the planned revision numbers without writing"
+    ),
+    cancel_extra: bool = typer.Option(
+        False,
+        "--cancel-extra",
+        help="Mark events absent from the snapshot as STATUS:CANCELLED tombstones",
+    ),
+    allow_shrink: bool = typer.Option(
+        False,
+        "--allow-shrink",
+        help="Bypass the 34% shrink guardrail for explicit emergency rollbacks",
     ),
 ) -> None:
     """Republish an older snapshot as a new revision instead of rewinding SEQUENCE."""
@@ -628,15 +683,25 @@ def rollback(
             current,
             calendar_kind=kind,
             minimum_sequences=read_published_sequences(output),
+            cancel_extra=cancel_extra,
         )
         if dry_run:
             current_by_key = {event.event_key: event for event in current}
             for event in events:
                 old = current_by_key.get(event.event_key)
                 before = old.sequence if old is not None else "new"
-                typer.echo(f"[DRY] {event.event_key}: SEQUENCE {before} -> {event.sequence}")
+                status = f" [{event.status.value}]" if cancel_extra else ""
+                typer.echo(
+                    f"[DRY] {event.event_key}: SEQUENCE {before} -> {event.sequence}{status}"
+                )
             return
-        artifact = write_calendar(events, calendar_name, output, calendar_kind=kind)
+        artifact = write_calendar(
+            events,
+            calendar_name,
+            output,
+            calendar_kind=kind,
+            allow_shrink=allow_shrink,
+        )
         save_event_state(state_path, events)
         _record_publication(out, feed, year, "rollback", events, artifact)
     except (
@@ -644,6 +709,7 @@ def rollback(
         FeedSnapshotError,
         RollbackError,
         PublishGuardError,
+        ICSValidationError,
     ) as error:
         typer.echo(f"[FAILED] rollback: {error}", err=True)
         raise typer.Exit(code=1) from error
@@ -655,5 +721,4 @@ def rollback(
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
     app()

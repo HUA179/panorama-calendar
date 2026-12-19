@@ -141,3 +141,48 @@ def test_changed_content_advances_sequence(tmp_path: Path, monkeypatch: pytest.M
     assert runner.invoke(app, args).exit_code == 0
     data = (tmp_path / "guangxi-holidays-2026.ics").read_text(encoding="utf-8")
     assert "SEQUENCE:1" in data
+
+
+def test_build_2027_cn_and_memorial(tmp_path: Path) -> None:
+    """Both shipped 2027 static feeds build cleanly and validate."""
+    runner = CliRunner()
+    for name, filename in (
+        ("cn", "cn-holidays-2027.ics"),
+        ("memorial", "memorial-days-2027.ics"),
+    ):
+        result = runner.invoke(
+            app, ["build", "--calendar", name, "--year", "2027", "--out", str(tmp_path)]
+        )
+        assert result.exit_code == 0, result.output
+        validate_ics_bytes((tmp_path / filename).read_bytes())
+
+
+def test_build_all_isolates_ics_validation_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An ICSValidationError in one feed does not prevent sibling feeds from writing."""
+    from panorama_calendar import cli
+    from panorama_calendar.ics.validator import ICSValidationError
+
+    original = cli.write_calendar
+
+    def flaky_write(*args: object, **kwargs: object) -> object:
+        if kwargs.get("calendar_kind") is CalendarKind.GX_HOLIDAY:
+            raise ICSValidationError("injected validation error")
+        return original(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(cli, "write_calendar", flaky_write)
+    result = CliRunner().invoke(app, ["build", "--year", "2026", "--out", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "[FAILED] gx: injected validation error" in result.output
+    assert (tmp_path / "cn-holidays-2026.ics").is_file()
+    assert (tmp_path / "memorial-days-2026.ics").is_file()
+
+
+def test_build_rejects_zero_year(tmp_path: Path) -> None:
+    """Year 0 is rejected instead of falling back to today's year."""
+    result = CliRunner().invoke(
+        app, ["build", "--calendar", "cn", "--year", "0", "--out", str(tmp_path)]
+    )
+    assert result.exit_code != 0
+    assert "between 1949 and 2100" in result.output

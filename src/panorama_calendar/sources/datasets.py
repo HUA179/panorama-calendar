@@ -99,11 +99,31 @@ class HolidayDataset(BaseModel):
                 raise ValueError(f"periods overlap: {earlier.name} and {later.name}")
 
         for period in self.periods:
-            if period.end.year != self.year or period.start.year != self.year:
+            is_cross_new_year = (
+                period.name == "元旦"
+                and period.start.year == self.year - 1
+                and period.start.month == 12
+                and period.start.day >= 25
+                and period.end.year == self.year
+                and period.end.month == 1
+            )
+            if not is_cross_new_year and (
+                period.end.year != self.year or period.start.year != self.year
+            ):
                 raise ValueError(f"{period.name} spans outside {self.year}")
 
+        workday_dates = [workday.date for workday in self.workdays]
+        if len(workday_dates) != len(set(workday_dates)):
+            raise ValueError("duplicate adjustment workday dates in dataset")
+
         for workday in self.workdays:
-            if workday.date.year != self.year:
+            is_cross_new_year_workday = (
+                workday.reason == "元旦"
+                and workday.date.year == self.year - 1
+                and workday.date.month == 12
+                and workday.date.day >= 25
+            )
+            if not is_cross_new_year_workday and workday.date.year != self.year:
                 raise ValueError(f"adjustment workday {workday.date} is outside {self.year}")
             for period in self.periods:
                 if period.start <= workday.date <= period.end:
@@ -136,6 +156,12 @@ class FixedRule(BaseModel):
     month: int = Field(ge=1, le=12)
     day: int = Field(ge=1, le=31)
 
+    @model_validator(mode="after")
+    def validate_month_day(self) -> FixedRule:
+        """Reject impossible calendar dates while allowing February 29."""
+        date(2024, self.month, self.day)
+        return self
+
 
 class NthWeekdayRule(BaseModel):
     """A memorial day defined as the nth weekday of a month."""
@@ -161,6 +187,13 @@ class AnniversaryEntry(BaseModel):
     since: int = Field(ge=1949, le=2100)
     until: int | None = Field(default=None, ge=1949, le=2100)
     legal_basis: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_year_range(self) -> AnniversaryEntry:
+        """Ensure an ending year never precedes the establishment year."""
+        if self.until is not None and self.until < self.since:
+            raise ValueError("until must not precede since")
+        return self
 
     def resolve(self, year: int) -> date | None:
         """Return this entry's date in ``year``, or None before establishment."""
@@ -188,10 +221,13 @@ class AnniversaryRegistry(BaseModel):
 
     @model_validator(mode="after")
     def validate_unique_keys(self) -> AnniversaryRegistry:
-        """Guarantee stable identity across releases."""
+        """Guarantee stable full and short identities across releases."""
         keys = [entry.key for entry in self.entries]
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate anniversary keys")
+        short_keys = [entry.key.split(":", maxsplit=1)[-1] for entry in self.entries]
+        if len(short_keys) != len(set(short_keys)):
+            raise ValueError("duplicate anniversary short keys after prefix stripping")
         return self
 
     def resolve_year(self, year: int) -> list[tuple[AnniversaryEntry, date]]:
@@ -258,6 +294,8 @@ def load_holiday_dataset(calendar_kind: CalendarKind, year: int) -> HolidayDatas
         raise DatasetError(
             f"dataset {year}.json declares {dataset.calendar_kind}, expected {calendar_kind}"
         )
+    if dataset.year != year:
+        raise DatasetError(f"dataset {year}.json declares year {dataset.year}, expected {year}")
     return dataset
 
 

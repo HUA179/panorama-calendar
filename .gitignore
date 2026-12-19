@@ -3,8 +3,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.hypothesis/
 *.egg-info/
 build/
+*.tmp
+.env
+*.env
 
 # 生成物不进仓库：已发布产物由 calendar-state 分支管理
 dist/

@@ -8,20 +8,19 @@ suppresses those spans instead of relying on fragile name trimming.
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
-from types import TracebackType
-from typing import Self
-from urllib.parse import urljoin, urlsplit
-
-import httpx
+from urllib.parse import urlsplit
 
 from panorama_calendar.models.f1 import F1GridEntry, F1QualifyingEntry, F1ResultEntry
 from panorama_calendar.models.source import SourceReference
+from panorama_calendar.sources._http import ManagedHttpClient, get_with_retry
 
 F1_BASE_URL = "https://www.formula1.com"
+_F1_ALLOWED_HOSTS: frozenset[str] = frozenset({"www.formula1.com"})
 RACE_RESULT_HEADER = ["Pos.", "No.", "Driver", "Team", "Laps", "Time / Retired", "Pts."]
 STARTING_GRID_HEADER = ["Pos.", "No.", "Driver", "Team", "Time"]
 QUALIFYING_HEADER = ["Pos.", "No.", "Driver", "Team", "Q1", "Q2", "Q3", "Laps"]
@@ -111,13 +110,13 @@ class _ResultsTableParser(HTMLParser):
             self._hidden = []
             self._spans = []
         elif tag == "span" and self._in_cell:
-            classes = dict(attrs).get("class") or ""
+            tokens = set((dict(attrs).get("class") or "").split())
             # Name parts are hidden on large screens; the code is hidden on
-            # medium screens. Order matters: "max-md:hidden" contains "md:hidden".
+            # medium screens. Match exact tokens instead of substrings.
             suppress = (
-                "max-lg:hidden" not in classes
-                and "max-md:hidden" not in classes
-                and "md:hidden" in classes
+                "max-lg:hidden" not in tokens
+                and "max-md:hidden" not in tokens
+                and "md:hidden" in tokens
             )
             self._spans.append(suppress)
 
@@ -135,8 +134,9 @@ class _ResultsTableParser(HTMLParser):
         if tag == "span" and self._in_cell and self._spans:
             self._spans.pop()
         elif tag in ("td", "th") and self._in_cell:
-            self.rows[-1].append(" ".join("".join(self._cell).split()))
-            self.codes[-1].append("".join(self._hidden).strip())
+            if self.rows:
+                self.rows[-1].append(" ".join("".join(self._cell).split()))
+                self.codes[-1].append("".join(self._hidden).strip())
             self._in_cell = False
 
 
@@ -225,6 +225,28 @@ def _count(value: str, *, field: str, url: str) -> int:
         raise F1ResultsError(f"invalid {field} value {value!r} at {url}") from error
 
 
+def _points(value: str, *, url: str) -> int | float:
+    """Read a points cell, accepting integer or half-point awards."""
+    stripped = value.strip()
+    if not stripped:
+        return 0
+    try:
+        integer = int(stripped)
+    except ValueError:
+        pass
+    else:
+        if integer < 0:
+            raise F1ResultsError(f"invalid points value {value!r} at {url}")
+        return integer
+    try:
+        parsed = float(stripped)
+    except ValueError as error:
+        raise F1ResultsError(f"invalid points value {value!r} at {url}") from error
+    if not math.isfinite(parsed) or parsed < 0:
+        raise F1ResultsError(f"invalid points value {value!r} at {url}")
+    return parsed
+
+
 def parse_race_result(
     html: str,
     url: str,
@@ -254,7 +276,7 @@ def parse_race_result(
                 team=team,
                 laps=_count(laps, field="laps", url=url),
                 time_or_status=time_or_status,
-                points=_count(points, field="points", url=url),
+                points=_points(points, url=url),
             )
         except (ValueError, TypeError) as error:
             raise F1ResultsError(f"invalid race result row {row!r} at {url}") from error
@@ -336,42 +358,19 @@ def _validate_event_url(url: str, season: int) -> None:
         raise F1ResultsError(f"refusing to fetch a foreign results URL: {url}")
 
 
-class F1ResultsClient:
+class F1ResultsClient(ManagedHttpClient):
     """Synchronous client for the official F1 results pages."""
-
-    def __init__(self, client: httpx.Client | None = None, timeout: float = 20.0) -> None:
-        """Inject an HTTP client for tests or create one with bounded timeouts."""
-        self._client = client or httpx.Client(timeout=timeout)
-
-    def close(self) -> None:
-        """Release HTTP resources."""
-        self._client.close()
-
-    def __enter__(self) -> Self:
-        """Allow deterministic cleanup with a ``with`` block."""
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_value: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
-        """Close the underlying HTTP client when leaving a ``with`` block."""
-        self.close()
 
     def _get_text(self, url: str, season: int) -> str:
         """Fetch one results page after validating its namespace."""
         _validate_event_url(url, season)
-        response = self._client.get(url)
-        response.raise_for_status()
+        response = get_with_retry(self._client, url, allowed_hosts=_F1_ALLOWED_HOSTS)
         return response.text
 
     def fetch_round_links(self, season: int) -> list[F1RoundLink]:
         """Return every Grand Prix listed on the season results index."""
         index_url = f"{F1_BASE_URL}/en/results/{season}/races"
-        response = self._client.get(index_url)
-        response.raise_for_status()
+        response = get_with_retry(self._client, index_url, allowed_hosts=_F1_ALLOWED_HOSTS)
         return discover_results_rounds(response.text, season)
 
     def fetch_race_result(
@@ -410,5 +409,9 @@ class F1ResultsClient:
 
 def results_url_is_official(url: str) -> bool:
     """Expose the namespace rule for tests and cross checks."""
-    parsed = urlsplit(urljoin(F1_BASE_URL, url))
-    return parsed.netloc == "www.formula1.com" and parsed.scheme == "https"
+    parsed = urlsplit(url)
+    return (
+        parsed.scheme == "https"
+        and parsed.netloc == "www.formula1.com"
+        and parsed.path.startswith("/en/results/")
+    )

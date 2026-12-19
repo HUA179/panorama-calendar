@@ -28,7 +28,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent
 VENV_DIR = PROJECT_ROOT / ".venv"
 MIN_PYTHON = (3, 12)
-DEV_EXTRA = f"{PROJECT_ROOT}[dev]"
+DEV_EXTRA = ".[dev]"
 
 
 def _configure_console() -> None:
@@ -130,7 +130,10 @@ def main() -> int:
 
     checks = [
         ("pytest", [str(interpreter), "-m", "pytest", "tests"]),
-        ("ruff", [str(interpreter), "-m", "ruff", "check", "src", "tests"]),
+        (
+            "ruff",
+            [str(interpreter), "-m", "ruff", "check", "src", "tests", "scripts", "bootstrap.py"],
+        ),
     ]
     # The smoke artifact keeps a fixed date AND its own filename: a fixed date keeps
     # the check reproducible, and a separate filename keeps this run from overwriting

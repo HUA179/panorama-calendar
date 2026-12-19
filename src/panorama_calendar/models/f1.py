@@ -73,7 +73,7 @@ class F1ResultEntry(BaseModel):
     team: str = Field(min_length=1)
     laps: int = Field(ge=0)
     time_or_status: str = Field(min_length=1)
-    points: int = Field(ge=0)
+    points: int | float = Field(ge=0)
 
     @property
     def classified(self) -> bool:
@@ -164,6 +164,8 @@ class F1RaceReport(BaseModel):
         """Reject reports that cannot represent one clean classification."""
         if self.status is ResultStatus.NOT_AVAILABLE:
             raise ValueError("a report requires actual race results")
+        if self.race_date.year != self.season:
+            raise ValueError("F1 race report date must belong to the requested season")
         self._check_classification(self.results, "race")
         if self.sprint_results:
             self._check_classification(self.sprint_results, "sprint")
@@ -175,10 +177,14 @@ class F1RaceReport(BaseModel):
             raise ValueError("a pole position requires a retrieval source")
         if self.sprint_pole is not None and self.sprint_pole_source is None:
             raise ValueError("a sprint pole requires a retrieval source")
-        if self.fia_classification_url is not None and not self.fia_classification_url.startswith(
-            "https://"
-        ):
-            raise ValueError("FIA classification link must be HTTPS")
+        if self.fia_classification_url is not None:
+            if not self.fia_classification_url.startswith("https://"):
+                raise ValueError("FIA classification link must be HTTPS")
+            if any(
+                ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F
+                for ch in self.fia_classification_url
+            ):
+                raise ValueError("FIA classification link must not contain whitespace or controls")
         return self
 
     @property

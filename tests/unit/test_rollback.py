@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from panorama_calendar.models import CalendarKind, EventKind, EventRecord
+from panorama_calendar.models import CalendarKind, EventKind, EventRecord, EventStatus
 from panorama_calendar.services.rollback import RollbackError, rollback_to_snapshot
 
 NOW = datetime(2026, 3, 1, tzinfo=UTC)
@@ -106,3 +106,24 @@ def test_snapshot_from_another_feed_is_ignored() -> None:
             [_event("cn:2026:rollback:f", "现在", sequence=2)],
             calendar_kind=CalendarKind.CN_HOLIDAY,
         )
+
+
+def test_rollback_cancel_extra_emits_cancelled_tombstone() -> None:
+    """Opting into ``cancel_extra`` cancels extra events and bumps SEQUENCE."""
+    snapshot = [_event("cn:2026:rollback:c", "旧内容", sequence=1)]
+    current = [
+        _event("cn:2026:rollback:c", "新内容", sequence=4),
+        _event("cn:2026:rollback:extra", "后加的事件", sequence=3),
+    ]
+
+    result = rollback_to_snapshot(
+        snapshot,
+        current,
+        calendar_kind=CalendarKind.CN_HOLIDAY,
+        now=NOW,
+        cancel_extra=True,
+    )
+    extra = next(event for event in result if event.event_key.endswith("extra"))
+
+    assert extra.status is EventStatus.CANCELLED
+    assert extra.sequence == 4

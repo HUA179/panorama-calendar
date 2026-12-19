@@ -6,9 +6,9 @@ DEFAULT_UID_DOMAIN = "panorama.local"
 
 
 def _validate_identifier_part(value: str, name: str) -> None:
-    """Reject values that could break identifier serialization."""
-    if not value or "\r" in value or "\n" in value:
-        raise ValueError(f"{name} must be non-empty and single-line")
+    """Reject empty values, line breaks and control characters in identifiers."""
+    if not value or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value):
+        raise ValueError(f"{name} must be non-empty, single-line and free of control characters")
 
 
 def make_uid(event_key: str, domain: str = DEFAULT_UID_DOMAIN) -> str:
@@ -25,6 +25,7 @@ def make_alarm_uid(
     domain: str = DEFAULT_UID_DOMAIN,
 ) -> str:
     """Create an independent, stable UID for one VALARM component."""
+    _validate_identifier_part(event_key, "event_key")
     _validate_identifier_part(alarm_key, "alarm_key")
     _validate_identifier_part(domain, "domain")
     digest = hashlib.sha256(f"{event_key}\0{alarm_key}".encode()).hexdigest()[:32]

@@ -12,6 +12,8 @@ MINIMUM_EVENTS: dict[CalendarKind, int] = {
     CalendarKind.CN_HOLIDAY: 7,
     CalendarKind.GX_HOLIDAY: 1,
     CalendarKind.MEMORIAL: 10,
+    CalendarKind.F1_SCHEDULE: 1,
+    CalendarKind.F1_REPORT: 1,
 }
 
 MAX_EVENT_DROP_RATIO = 0.34
@@ -22,20 +24,24 @@ class PublishGuardError(RuntimeError):
 
 
 def count_events_in_file(path: Path) -> int | None:
-    """Count ``BEGIN:VEVENT`` occurrences in an existing calendar file.
+    """Count exact ``BEGIN:VEVENT`` lines in an existing calendar file.
 
     Args:
         path: Candidate output path.
 
     Returns:
-        The event count, or ``None`` when the file does not exist or is unreadable.
+        The event count, or ``None`` when the file does not exist.
+
+    Raises:
+        PublishGuardError: If the file exists but cannot be read.
     """
     if not path.is_file():
         return None
     try:
-        return path.read_bytes().count(b"BEGIN:VEVENT")
-    except OSError:
-        return None
+        raw = path.read_bytes()
+    except OSError as error:
+        raise PublishGuardError(f"cannot read existing calendar {path}: {error}") from error
+    return sum(1 for line in raw.splitlines() if line == b"BEGIN:VEVENT")
 
 
 def ensure_publishable(
@@ -43,6 +49,7 @@ def ensure_publishable(
     event_count: int,
     *,
     existing_path: Path | None = None,
+    allow_shrink: bool = False,
 ) -> None:
     """Refuse to publish an empty, tiny or sharply shrunken calendar.
 
@@ -53,6 +60,8 @@ def ensure_publishable(
         calendar_kind: Which feed is being built.
         event_count: Number of events in the candidate build.
         existing_path: Previously published file, used for the shrink check.
+        allow_shrink: When true, skip the sharp-shrink ratio check (for explicit
+            emergency rollbacks). Empty and minimum checks still apply.
 
     Raises:
         PublishGuardError: If the candidate is empty, below the floor, or has
@@ -67,7 +76,7 @@ def ensure_publishable(
         raise PublishGuardError(
             f"{calendar_kind}: candidate has {event_count} events, below the floor of {minimum}"
         )
-    if existing_path is None:
+    if existing_path is None or allow_shrink:
         return
     previous = count_events_in_file(existing_path)
     if previous is None or previous == 0:

@@ -125,10 +125,10 @@ def test_lost_snapshot_continues_from_the_published_floor(workday_event: EventRe
     assert result[0].uid == published.uid
 
 
-def test_stale_snapshot_catches_up_without_inventing_a_revision(
+def test_stale_snapshot_advances_past_published_floor(
     workday_event: EventRecord,
 ) -> None:
-    """Identical content on a lagging snapshot reuses the floor, not the floor plus one."""
+    """A lagging snapshot cannot prove live content matches, so it advances past floor."""
     stale = workday_event.model_copy(deep=True)
     stale.sequence = 2
 
@@ -139,8 +139,56 @@ def test_stale_snapshot_catches_up_without_inventing_a_revision(
         minimum_sequences={stale.uid: 9},
     )
 
-    assert result[0].sequence == 9
+    assert result[0].sequence == 10
     assert result[0].dtstamp == NOW
+    assert result[0].last_modified == NOW
+
+
+def test_lagging_snapshot_prevents_silent_a_b_a_drop(workday_event: EventRecord) -> None:
+    """When state still holds A(seq=0) but live holds B(seq=1), republishing A gets seq=2."""
+    old_a = workday_event.model_copy(deep=True)
+    old_a.sequence = 0
+
+    result = reconcile_events(
+        [old_a],
+        [workday_event],
+        now=NOW,
+        minimum_sequences={old_a.uid: 1},
+    )
+
+    assert result[0].sequence == 2
+
+
+def test_primary_url_change_advances_sequence(workday_event: EventRecord) -> None:
+    """Updating only the official source URL must emit a new revision."""
+    original = workday_event.model_copy(deep=True)
+    original.sequence = 2
+    original.sources = [
+        SourceReference(
+            url="https://www.gov.cn/old.htm",
+            authority="国务院办公厅",
+            retrieved_at=datetime(2026, 1, 1, tzinfo=UTC),
+        )
+    ]
+    updated = workday_event.model_copy(deep=True)
+    updated.sources = [
+        SourceReference(
+            url="https://www.gov.cn/new.htm",
+            authority="国务院办公厅",
+            retrieved_at=datetime(2026, 1, 1, tzinfo=UTC),
+        )
+    ]
+
+    result = reconcile_events([original], [updated], now=NOW)
+
+    assert result[0].sequence == 3
+    assert result[0].sources[0].url == "https://www.gov.cn/new.htm"
+
+
+def test_naive_now_is_rejected(workday_event: EventRecord) -> None:
+    """Naive timestamps must not be silently interpreted in the host timezone."""
+    with pytest.raises(ValueError, match="timezone-aware"):
+        reconcile_events([], [workday_event], now=datetime(2026, 2, 1))
 
 
 def test_floor_below_the_snapshot_is_ignored(workday_event: EventRecord) -> None:

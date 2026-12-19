@@ -52,3 +52,31 @@ def test_count_events_handles_missing_and_broken_files(tmp_path: Path) -> None:
     probe = tmp_path / "one.ics"
     probe.write_bytes(b"BEGIN:VEVENT\r\nEND:VEVENT\r\n")
     assert count_events_in_file(probe) == 1
+
+
+def test_begin_vevent_literal_inside_description_is_not_counted(tmp_path: Path) -> None:
+    """Only exact ``BEGIN:VEVENT`` lines count toward the event total."""
+    probe = tmp_path / "literal.ics"
+    probe.write_bytes(
+        b"BEGIN:VEVENT\r\n"
+        b"DESCRIPTION:note\\nBEGIN:VEVENT\r\n"
+        b"END:VEVENT\r\n"
+    )
+    assert count_events_in_file(probe) == 1
+
+
+def test_allow_shrink_skips_drop_check_but_keeps_floor(tmp_path: Path) -> None:
+    """Explicit shrink opt-in allows a sharp drop while refusing empty or tiny feeds."""
+    existing = tmp_path / "cn.ics"
+    existing.write_bytes(b"BEGIN:VEVENT\r\nEND:VEVENT\r\n" * 30)
+    ensure_publishable(
+        CalendarKind.CN_HOLIDAY, 12, existing_path=existing, allow_shrink=True
+    )
+    with pytest.raises(PublishGuardError, match="no events"):
+        ensure_publishable(
+            CalendarKind.CN_HOLIDAY, 0, existing_path=existing, allow_shrink=True
+        )
+    with pytest.raises(PublishGuardError, match="below the floor"):
+        ensure_publishable(
+            CalendarKind.CN_HOLIDAY, 3, existing_path=existing, allow_shrink=True
+        )

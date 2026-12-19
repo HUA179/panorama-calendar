@@ -1,5 +1,6 @@
 """Unified event and alarm models."""
 
+import re
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -7,7 +8,18 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from panorama_calendar.models.enums import CalendarKind, EventKind, EventStatus, ResultStatus
 from panorama_calendar.models.source import SourceReference
-from panorama_calendar.services.identity import DEFAULT_UID_DOMAIN, make_alarm_uid, make_uid
+from panorama_calendar.services.identity import (
+    DEFAULT_UID_DOMAIN,
+    _validate_identifier_part,
+    make_alarm_uid,
+    make_uid,
+)
+
+_SIGNED_DURATION_RE = re.compile(
+    r"^[+-]?P(?:\d+W"
+    r"|\d+D(?:T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S))?"
+    r"|T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S))$"
+)
 
 
 class Alarm(BaseModel):
@@ -42,18 +54,20 @@ class Alarm(BaseModel):
     @field_validator("trigger")
     @classmethod
     def validate_trigger(cls, value: str) -> str:
-        """Accept a constrained duration instead of arbitrary ICS text."""
-        import re
-
-        if not re.fullmatch(r"-?P(?:\d+D)?(?:T(?:\d+H)?(?:\d+M)?(?:\d+S)?)?", value):
+        """Accept a strict RFC 5545 duration instead of arbitrary ICS text."""
+        if not _SIGNED_DURATION_RE.fullmatch(value):
             raise ValueError("trigger must be an ISO 8601 duration")
-        if value in {"P", "-P", "PT", "-PT"}:
-            raise ValueError("trigger duration cannot be empty")
         return value
 
     @model_validator(mode="after")
     def validate_extension_uid(self) -> "Alarm":
         """Keep the iOS extension equal to the independent alarm UID."""
+        if self.uid is not None:
+            _validate_identifier_part(self.uid, "alarm uid")
+        if self.x_wr_alarmuid is not None:
+            _validate_identifier_part(self.x_wr_alarmuid, "x_wr_alarmuid")
+        if self.uid is None and self.x_wr_alarmuid is not None:
+            raise ValueError("x_wr_alarmuid requires an explicit alarm UID")
         if self.uid is not None and self.x_wr_alarmuid is None:
             self.x_wr_alarmuid = self.uid
         if self.uid is not None and self.x_wr_alarmuid != self.uid:
@@ -129,13 +143,18 @@ class EventRecord(BaseModel):
 
         if self.uid is None:
             self.uid = make_uid(self.event_key)
+        else:
+            _validate_identifier_part(self.uid, "event uid")
         domain = self.uid.rsplit("@", maxsplit=1)[-1] if "@" in self.uid else DEFAULT_UID_DOMAIN
         seen_alarm_uids: set[str] = set()
+        normalized_alarms: list[Alarm] = []
         for index, alarm in enumerate(self.alarms):
             if alarm.uid is None:
-                alarm.uid = make_alarm_uid(self.event_key, f"{index}:{alarm.purpose}", domain)
-                alarm.x_wr_alarmuid = alarm.uid
+                generated = make_alarm_uid(self.event_key, f"{index}:{alarm.purpose}", domain)
+                alarm = alarm.model_copy(update={"uid": generated, "x_wr_alarmuid": generated})
             if alarm.uid == self.uid or alarm.uid in seen_alarm_uids:
                 raise ValueError("alarm UIDs must be independent and unique")
             seen_alarm_uids.add(alarm.uid)
+            normalized_alarms.append(alarm)
+        self.alarms = normalized_alarms
         return self

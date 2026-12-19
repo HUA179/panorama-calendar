@@ -1,8 +1,9 @@
 """Offline end-to-end build of the F1 report feed, including its revision state."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
 from typer.testing import CliRunner
 
 from panorama_calendar.cli import app
@@ -14,6 +15,7 @@ from panorama_calendar.models import (
     SessionKind,
     SourceReference,
 )
+from panorama_calendar.sources._http import ManagedHttpClient
 from panorama_calendar.sources.f1_official import F1OfficialClient
 from panorama_calendar.sources.f1_results import F1ResultsClient, F1RoundLink
 from panorama_calendar.sources.fia_documents import FiaDocument, FiaDocumentsClient
@@ -84,6 +86,26 @@ def _wire_offline_sources(monkeypatch: object) -> None:
             url="https://www.fia.com/system/files/decision-document/mexico_final.pdf",
         )
     ]
+    def _offline_init(
+        self: ManagedHttpClient,
+        client: httpx.Client | None = None,
+        timeout: float = 20.0,
+    ) -> None:
+        del timeout
+        self._owns_client = False
+        self._client = client or httpx.Client(
+            transport=httpx.MockTransport(
+                lambda request: (_ for _ in ()).throw(
+                    AssertionError(f"unexpected HTTP request: {request.url}")
+                )
+            )
+        )
+
+    monkeypatch.setattr(ManagedHttpClient, "__init__", _offline_init)  # type: ignore[attr-defined]
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        "panorama_calendar.cli._utc_now",
+        lambda: datetime(2026, 11, 2, 12, tzinfo=UTC),
+    )
     monkeypatch.setattr(F1OfficialClient, "fetch_schedule", lambda self, year: [session])  # type: ignore[attr-defined]
     monkeypatch.setattr(F1ResultsClient, "fetch_round_links", lambda self, year: [link])  # type: ignore[attr-defined]
     monkeypatch.setattr(  # type: ignore[attr-defined]
@@ -310,15 +332,15 @@ def test_future_rounds_are_skipped_without_touching_the_feed(
     tmp_path: Path,
     monkeypatch: object,
 ) -> None:
-    """A race that has not run yet is not a build failure."""
+    """A race that has not run yet is not a build failure (pinned to 2026 clock)."""
     _wire_offline_sources(monkeypatch)
     upcoming = F1Session(
         season=2026,
         event_id="brazil",
         grand_prix_name="FORMULA 1 SAO PAULO GRAND PRIX 2026",
         session_kind=SessionKind.RACE,
-        start_at_utc=datetime.now(UTC) + timedelta(days=6),
-        end_at_utc=datetime.now(UTC) + timedelta(days=6, hours=2),
+        start_at_utc=datetime(2026, 11, 8, 17, tzinfo=UTC),
+        end_at_utc=datetime(2026, 11, 8, 19, tzinfo=UTC),
         circuit_timezone="America/Sao_Paulo",
         location="São Paulo",
         source=_source("https://www.formula1.com/en/racing/2026/brazil"),
@@ -349,3 +371,183 @@ def test_empty_classification_page_is_skipped_not_a_failure(
     assert result.exit_code == 0, result.output
     assert "classification page is empty" in result.output
     assert not (tmp_path / "f1-reports-2026.ics").exists()
+
+
+def test_americas_timezone_pre_race_is_skipped_by_utc_instant(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    """Las Vegas Saturday-night race must stay SKIPPED on Saturday UTC morning."""
+    _wire_offline_sources(monkeypatch)
+    vegas = F1Session(
+        season=2026,
+        event_id="las-vegas",
+        grand_prix_name="FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2026",
+        session_kind=SessionKind.RACE,
+        start_at_utc=datetime(2026, 11, 22, 4, tzinfo=UTC),
+        end_at_utc=datetime(2026, 11, 22, 6, tzinfo=UTC),
+        circuit_timezone="America/Los_Angeles",
+        location="Las Vegas",
+        source=_source("https://www.formula1.com/en/racing/2026/las-vegas"),
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        "panorama_calendar.cli._utc_now",
+        lambda: datetime(2026, 11, 21, 2, tzinfo=UTC),
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1OfficialClient, "fetch_schedule", lambda self, year: [vegas]
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1ResultsClient, "fetch_round_links", lambda self, year: []
+    )
+    result = CliRunner().invoke(app, ["f1-report", "--year", "2026", "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "has not run yet" in result.output
+    assert "no official results page" not in result.output
+
+
+def test_sprint_empty_classification_is_isolated_failure(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    """An empty sprint classification fails cleanly without crashing validation."""
+    _wire_offline_sources(monkeypatch)
+    sprint_session = F1Session(
+        season=2026,
+        event_id="mexico",
+        grand_prix_name="FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2026",
+        session_kind=SessionKind.SPRINT,
+        start_at_utc=datetime(2026, 10, 31, 20, tzinfo=UTC),
+        end_at_utc=datetime(2026, 10, 31, 21, tzinfo=UTC),
+        circuit_timezone="America/Mexico_City",
+        location="Mexico City",
+        source=_source("https://www.formula1.com/en/racing/2026/mexico"),
+    )
+    race_session = F1Session(
+        season=2026,
+        event_id="mexico",
+        grand_prix_name="FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2026",
+        session_kind=SessionKind.RACE,
+        start_at_utc=datetime(2026, 11, 1, 20, tzinfo=UTC),
+        end_at_utc=datetime(2026, 11, 1, 22, tzinfo=UTC),
+        circuit_timezone="America/Mexico_City",
+        location="Mexico City",
+        source=_source("https://www.formula1.com/en/racing/2026/mexico"),
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1OfficialClient, "fetch_schedule", lambda self, year: [sprint_session, race_session]
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1ResultsClient,
+        "fetch_sprint_results",
+        lambda self, round_link: (
+            [],
+            _source("https://www.formula1.com/en/results/2026/races/1298/mexico/sprint-results"),
+        ),
+    )
+    result = CliRunner().invoke(app, ["f1-report", "--year", "2026", "--out", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "sprint classification page is empty" in result.output
+
+
+def test_invalid_report_validation_is_isolated_per_round(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    """One malformed round must not prevent healthy rounds from publishing."""
+    _wire_offline_sources(monkeypatch)
+    mexico_session = F1Session(
+        season=2026,
+        event_id="mexico",
+        grand_prix_name="FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2026",
+        session_kind=SessionKind.RACE,
+        start_at_utc=datetime(2026, 11, 1, 20, tzinfo=UTC),
+        end_at_utc=datetime(2026, 11, 1, 22, tzinfo=UTC),
+        circuit_timezone="America/Mexico_City",
+        location="Mexico City",
+        source=_source("https://www.formula1.com/en/racing/2026/mexico"),
+    )
+    brazil_session = F1Session(
+        season=2026,
+        event_id="brazil",
+        grand_prix_name="FORMULA 1 SAO PAULO GRAND PRIX 2026",
+        session_kind=SessionKind.RACE,
+        start_at_utc=datetime(2026, 11, 1, 17, tzinfo=UTC),
+        end_at_utc=datetime(2026, 11, 1, 19, tzinfo=UTC),
+        circuit_timezone="America/Sao_Paulo",
+        location="São Paulo",
+        source=_source("https://www.formula1.com/en/racing/2026/brazil"),
+    )
+    mexico_link = F1RoundLink(season=2026, race_id=1298, event_id="mexico", round_number=20)
+    brazil_link = F1RoundLink(season=2026, race_id=1299, event_id="brazil", round_number=21)
+    broken_results = [
+        F1ResultEntry(
+            position="2",
+            car_number="44",
+            driver="Lewis Hamilton",
+            code="HAM",
+            team="Ferrari",
+            laps=71,
+            time_or_status="+8.271",
+            points=18,
+        )
+    ]
+    valid_results = [
+        F1ResultEntry(
+            position="1",
+            car_number="3",
+            driver="Max Verstappen",
+            code="VER",
+            team="Red Bull Racing",
+            laps=71,
+            time_or_status="1:37:58.574",
+            points=25,
+        )
+    ]
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1OfficialClient, "fetch_schedule", lambda self, year: [mexico_session, brazil_session]
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1ResultsClient, "fetch_round_links", lambda self, year: [mexico_link, brazil_link]
+    )
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        F1ResultsClient,
+        "fetch_race_result",
+        lambda self, round_link: (
+            (broken_results, _source(RESULT_URL))
+            if round_link.event_id == "mexico"
+            else (valid_results, _source(round_link.result_url))
+        ),
+    )
+    result = CliRunner().invoke(app, ["f1-report", "--year", "2026", "--out", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "invalid report data" in result.output
+    assert "rounds with failures: mexico" in result.output
+    data = (tmp_path / "f1-reports-2026.ics").read_bytes()
+    assert data.count(b"BEGIN:VEVENT") == 1
+    assert b"brazil" in data
+
+
+def test_duplicate_event_flags_are_deduplicated_and_fia_source_retained(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    """Repeating --event must not fail as duplicate, and FIA URL enters state."""
+    _wire_offline_sources(monkeypatch)
+    result = CliRunner().invoke(
+        app,
+        [
+            "f1-report",
+            "--year",
+            "2026",
+            "--event",
+            "mexico",
+            "--event",
+            "mexico",
+            "--out",
+            str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    state = (tmp_path / "f1-reports-2026.state.json").read_text(encoding="utf-8")
+    assert "mexico_final.pdf" in state

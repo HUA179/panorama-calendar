@@ -97,3 +97,12 @@ def test_tail_reader_dedupes_large_audit_trail(tmp_path: Path) -> None:
     assert append_publish_record(trail, _record("digest-0119"), skip_if_unchanged=True) is False
     assert append_publish_record(trail, _record("digest-0120"), skip_if_unchanged=True) is True
     assert len(_lines(trail)) == 121
+
+
+def test_non_utf8_trailing_bytes_do_not_block_publication(tmp_path: Path) -> None:
+    """Corrupt non-UTF-8 bytes in the audit trail degrade cleanly."""
+    trail = tmp_path / "feed.revisions.jsonl"
+    trail.write_bytes(b"\xff\xfe\n")
+
+    assert append_publish_record(trail, _record("fresh"), skip_if_unchanged=True) is True
+    assert b'"ics_sha256": "fresh"' in trail.read_bytes()

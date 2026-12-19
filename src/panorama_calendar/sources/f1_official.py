@@ -4,21 +4,23 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from importlib.resources import files
-from types import TracebackType
-from typing import Any, Self
+from typing import Any
 from urllib.parse import urljoin, urlsplit
-
-import httpx
 
 from panorama_calendar.models.enums import EventStatus, SessionKind
 from panorama_calendar.models.f1 import F1Session
 from panorama_calendar.models.source import SourceReference
+from panorama_calendar.sources._http import ManagedHttpClient, get_with_retry
+
+logger = logging.getLogger(__name__)
 
 F1_BASE_URL = "https://www.formula1.com"
+_F1_ALLOWED_HOSTS: frozenset[str] = frozenset({"www.formula1.com"})
 _SESSION_FRAGMENTS = {
     "qualifying": SessionKind.QUALIFYING,
     "sprintqualifying": SessionKind.SPRINT_QUALIFYING,
@@ -167,11 +169,14 @@ def parse_f1_event_page(
     parser = _F1MarkupParser()
     parser.feed(html)
     roots: list[dict[str, Any]] = []
+    had_invalid_json = False
     for script in parser.json_scripts:
         try:
             payload = json.loads(script)
         except (json.JSONDecodeError, TypeError) as error:
-            raise F1SourceError("F1 page contains invalid JSON-LD") from error
+            had_invalid_json = True
+            logger.warning("Skipping invalid JSON-LD block on %s: %s", canonical_url, error)
+            continue
         candidates = payload if isinstance(payload, list) else [payload]
         for candidate in candidates:
             if (
@@ -180,6 +185,8 @@ def parse_f1_event_page(
                 and str(candidate.get("@id", "")).rstrip("/") == canonical_url
             ):
                 roots.append(candidate)
+    if not roots and had_invalid_json:
+        raise F1SourceError("F1 page contains invalid JSON-LD")
     if len(roots) != 1:
         raise F1SourceError("F1 page must contain exactly one matching SportsEvent JSON-LD")
     root = roots[0]
@@ -231,41 +238,22 @@ def parse_f1_event_page(
     return sessions
 
 
-class F1OfficialClient:
+class F1OfficialClient(ManagedHttpClient):
     """Synchronous client for the official F1 season and race pages."""
 
-    def __init__(self, client: httpx.Client | None = None, timeout: float = 20.0) -> None:
-        """Inject an HTTP client for tests or create one with bounded timeouts."""
-        self._client = client or httpx.Client(timeout=timeout)
-
-    def close(self) -> None:
-        """Release HTTP resources."""
-        self._client.close()
-
-    def __enter__(self) -> Self:
-        """Allow deterministic cleanup with a ``with`` block."""
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_value: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
-        """Close the underlying HTTP client when leaving a ``with`` block."""
-        self.close()
-
-    def fetch_schedule(self, season: int) -> list[F1Session]:
+    def fetch_schedule(self, season: int, *, min_rounds: int = 10) -> list[F1Session]:
         """Fetch every official race page; any source/schema failure propagates."""
         index_url = f"{F1_BASE_URL}/en/racing/{season}"
-        response = self._client.get(index_url)
-        response.raise_for_status()
+        response = get_with_retry(self._client, index_url, allowed_hosts=_F1_ALLOWED_HOSTS)
         urls = discover_f1_event_urls(response.text, season)
+        if len(urls) < min_rounds:
+            raise F1SourceError(
+                f"F1 season {season} yielded only {len(urls)} rounds, below minimum {min_rounds}"
+            )
         sessions: list[F1Session] = []
         timezones = load_circuit_timezones()
         for url in urls:
-            detail = self._client.get(url)
-            detail.raise_for_status()
+            detail = get_with_retry(self._client, url, allowed_hosts=_F1_ALLOWED_HOSTS)
             sessions.extend(
                 parse_f1_event_page(
                     detail.text,

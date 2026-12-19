@@ -1,9 +1,20 @@
 """RFC 5545 TEXT escaping."""
 
+import re
+
+_FORBIDDEN_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
 
 def escape_text(value: str) -> str:
-    """Escape a TEXT value and neutralize raw line-break injection."""
-    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    """Escape a TEXT value and neutralize raw line-break and control-char injection."""
+    normalized = (
+        value.replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .replace("\u2028", "\n")
+        .replace("\u2029", "\n")
+    )
+    if _FORBIDDEN_CONTROL_RE.search(normalized):
+        raise ValueError("TEXT value contains forbidden control characters")
     return (
         normalized.replace("\\", "\\\\")
         .replace("\n", "\\n")

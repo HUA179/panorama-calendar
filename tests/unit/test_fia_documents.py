@@ -207,3 +207,49 @@ def test_client_skips_events_without_a_documents_folder() -> None:
     finally:
         client.close()
     assert not any("Qatar" in url for url in requested)
+
+
+def test_season_index_dedupes_relative_and_absolute_urls() -> None:
+    """A relative and absolute link to the same season page count as one match."""
+    html = (
+        f'<option value="{INDEX_PATH}">SEASON 2026</option>'
+        f'<a href="{INDEX_URL}">SEASON 2026</a>'
+    )
+    assert find_documents_index(html, SEASON) == INDEX_URL
+
+
+def test_event_filter_rejects_foreign_host() -> None:
+    """An injected option value pointing outside www.fia.com must fail closed."""
+    html = '<option value="https://evil.example/documents/event/Mexico">Mexico</option>'
+    with pytest.raises(FiaDocumentsError, match="foreign FIA URL"):
+        parse_event_filters(html)
+
+
+def test_space_separated_final_classification_is_recognized() -> None:
+    """Separators other than underscores still match the classification rule."""
+    documents = [
+        FiaDocument(
+            name="2026 Mexico - Final Race Classification.pdf",
+            url="https://www.fia.com/system/files/decision-document/final_spaces.pdf",
+        )
+    ]
+    status, url = race_classification_status(documents)
+    assert status is ResultStatus.FINAL
+    assert url == "https://www.fia.com/system/files/decision-document/final_spaces.pdf"
+
+
+def test_reissued_final_sorts_numerically() -> None:
+    """Version 10 must beat version 2 instead of losing lexicographically."""
+    documents = [
+        FiaDocument(
+            name="2026_x_-_final_race_classification_2.pdf",
+            url="https://www.fia.com/system/files/decision-document/final_2.pdf",
+        ),
+        FiaDocument(
+            name="2026_x_-_final_race_classification_10.pdf",
+            url="https://www.fia.com/system/files/decision-document/final_10.pdf",
+        ),
+    ]
+    status, url = race_classification_status(documents)
+    assert status is ResultStatus.AMENDED
+    assert url == "https://www.fia.com/system/files/decision-document/final_10.pdf"

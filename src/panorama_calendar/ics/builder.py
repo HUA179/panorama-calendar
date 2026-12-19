@@ -1,5 +1,6 @@
 """Build VCALENDAR and VEVENT logical content lines."""
 
+import re
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
@@ -13,6 +14,12 @@ DEFAULT_PRODID = "-//Personal Panorama Calendar//ICS Core 1.0//CN"
 #: (every six hours); Apple Calendar and others honour these hints when
 #: deciding when to fetch instead of relying on their own heuristics.
 DEFAULT_REFRESH_INTERVAL = "PT6H"
+
+_POSITIVE_DURATION_RE = re.compile(
+    r"^P(?:\d+W"
+    r"|\d+D(?:T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S))?"
+    r"|T(?:\d+H(?:\d+M(?:\d+S)?)?|\d+M(?:\d+S)?|\d+S))$"
+)
 
 
 def _format_utc(value: datetime) -> str:
@@ -77,10 +84,15 @@ def build_calendar_lines(
     refresh_interval: str = DEFAULT_REFRESH_INTERVAL,
 ) -> list[str]:
     """Build one VCALENDAR with deterministic event ordering."""
-    if "\r" in prodid or "\n" in prodid:
-        raise ValueError("PRODID must be single-line")
-    if not refresh_interval or "\r" in refresh_interval or "\n" in refresh_interval:
-        raise ValueError("refresh interval must be a single-line ISO 8601 duration")
+    if not prodid or "\r" in prodid or "\n" in prodid:
+        raise ValueError("PRODID must be non-empty and single-line")
+    if (
+        not refresh_interval
+        or "\r" in refresh_interval
+        or "\n" in refresh_interval
+        or not _POSITIVE_DURATION_RE.fullmatch(refresh_interval)
+    ):
+        raise ValueError("refresh interval must be a single-line positive ISO 8601 duration")
     lines = [
         "BEGIN:VCALENDAR",
         f"PRODID:{prodid}",

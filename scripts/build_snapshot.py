@@ -19,14 +19,18 @@ EXCLUDE_DIRS = {
     ".ruff_cache",
     ".hypothesis",
     ".mypy_cache",
+    ".state",
+    "public",
 }
-EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
-EXCLUDE_FILES = {".DS_Store", "Thumbs.db"}
+EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".tmp", ".env"}
+EXCLUDE_FILES = {".DS_Store", "Thumbs.db", ".env", ".env.local", "00-给审阅者-Gemini-先读我.md"}
 
 
 def should_skip(path: Path) -> bool:
     """Skip caches, virtualenvs, compiled artefacts and prior snapshots."""
     if any(part in EXCLUDE_DIRS for part in path.parts):
+        return True
+    if path.name.startswith(".env"):
         return True
     if path.resolve() == OUTPUT.resolve():
         return True

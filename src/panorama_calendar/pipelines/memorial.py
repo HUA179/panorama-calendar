@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from panorama_calendar.models import EventRecord
 from panorama_calendar.models.enums import CalendarKind, EventKind
+from panorama_calendar.services.revision import resolve_utc_now
 from panorama_calendar.sources.datasets import AnniversaryRegistry
 
 
@@ -28,7 +29,7 @@ def build_memorial_events(
     Returns:
         One event per applicable entry, sorted by date then key.
     """
-    stamp = (now or datetime.now(UTC)).astimezone(UTC)
+    stamp = resolve_utc_now(now)
     events: list[EventRecord] = []
 
     for entry, moment in registry.resolve_year(year):

@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from collections.abc import Iterable
 from pathlib import Path
 
 from panorama_calendar.models.event import EventRecord
+from panorama_calendar.publishing import atomic_write_bytes
 
 STATE_VERSION = 1
 
@@ -50,12 +50,5 @@ def save_event_state(path: Path, events: Iterable[EventRecord]) -> str:
         "events": [event.model_dump(mode="json") for event in events],
     }
     data = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f"{path.name}.tmp")
-    try:
-        temporary.write_bytes(data)
-        os.replace(temporary, path)
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+    atomic_write_bytes(path, data)
     return hashlib.sha256(data).hexdigest()

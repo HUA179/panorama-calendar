@@ -10,10 +10,10 @@ so the content returns to the old value while the version keeps moving forward.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime
+from datetime import datetime
 
-from panorama_calendar.models import CalendarKind, EventRecord
-from panorama_calendar.services.revision import reconcile_events
+from panorama_calendar.models import CalendarKind, EventRecord, EventStatus
+from panorama_calendar.services.revision import reconcile_events, resolve_utc_now
 
 
 class RollbackError(RuntimeError):
@@ -27,12 +27,13 @@ def rollback_to_snapshot(
     calendar_kind: CalendarKind,
     minimum_sequences: Mapping[str, int] | None = None,
     now: datetime | None = None,
+    cancel_extra: bool = False,
 ) -> list[EventRecord]:
     """Restore the snapshot's content while advancing every changed sequence.
 
-    Events that exist now but not in the snapshot are kept unchanged: this
-    project never deletes an event silently, and a cancellation must come from an
-    explicit official record rather than from a rollback.
+    Events that exist now but not in the snapshot are kept unchanged by default:
+    this project never deletes an event silently. Pass ``cancel_extra=True`` to
+    explicitly turn unexpected extra events into ``STATUS:CANCELLED`` tombstones.
 
     Args:
         snapshot: Events taken from an older revision state file.
@@ -41,6 +42,8 @@ def rollback_to_snapshot(
             ignored so a mixed snapshot cannot leak across subscriptions.
         minimum_sequences: Sequence floor read from the live feed.
         now: Revision timestamp, injectable for deterministic tests.
+        cancel_extra: When true, emit ``STATUS:CANCELLED`` tombstones for events
+            present in ``current`` but absent from ``snapshot``.
 
     Returns:
         Events ready to serialise, with ``SEQUENCE`` strictly ahead of the
@@ -60,10 +63,15 @@ def rollback_to_snapshot(
         )
 
     restored_keys = {event.event_key for event in snapshot_events}
-    untouched = [event for event in current_events if event.event_key not in restored_keys]
+    extras = [event for event in current_events if event.event_key not in restored_keys]
+    if cancel_extra:
+        extras = [
+            event.model_copy(deep=True, update={"status": EventStatus.CANCELLED})
+            for event in extras
+        ]
     return reconcile_events(
         current_events,
-        [*snapshot_events, *untouched],
-        now=now or datetime.now(UTC),
+        [*snapshot_events, *extras],
+        now=resolve_utc_now(now),
         minimum_sequences=minimum_sequences,
     )

@@ -13,21 +13,34 @@ import unicodedata
 from dataclasses import dataclass
 from html import unescape
 from importlib.resources import files
-from types import TracebackType
-from typing import Self
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 
 from panorama_calendar.models.enums import ResultStatus
+from panorama_calendar.sources._http import ManagedHttpClient, get_with_retry
 
 FIA_BASE_URL = "https://www.fia.com"
+_FIA_ALLOWED_HOSTS: frozenset[str] = frozenset({"www.fia.com"})
 _DOCUMENTS_ROOT_URL = f"{FIA_BASE_URL}/documents"
 _DECISION_DOC_PATTERN = re.compile(r'href="(/system/files/decision-document/([^"]+\.pdf))"')
 _EVENT_FILTER_PATTERN = re.compile(
     r'<option value="([^"]*?/event/[^"]+)"[^>]*>([^<]*)</option>'
 )
-_REISSUED_FINAL_PATTERN = re.compile(r"final_race_classification_\d+")
+_REISSUED_FINAL_PATTERN = re.compile(r"final_race_classification_(\d+)")
+_SEPARATOR_PATTERN = re.compile(r"[\s\-_]+")
+
+
+def _normalize_fia_url(raw: str) -> str:
+    """Decode HTML entities, resolve relative links and enforce ``https://www.fia.com``."""
+    cleaned = unescape(raw).strip()
+    if not cleaned or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in cleaned):
+        raise FiaDocumentsError(f"invalid FIA URL: {raw!r}")
+    absolute = urljoin(f"{FIA_BASE_URL}/", cleaned)
+    parsed = urlsplit(absolute)
+    if parsed.scheme != "https" or parsed.netloc != "www.fia.com":
+        raise FiaDocumentsError(f"refusing foreign FIA URL: {absolute!r}")
+    return absolute
 
 
 class FiaDocumentsError(RuntimeError):
@@ -104,13 +117,14 @@ def find_documents_index(documents_page_html: str, season: int) -> str:
         rf'(?:href|value)="((?:https://www\.fia\.com)?/documents/championships/[^"]*?'
         rf'/season/season-{season}-\d+)"'
     )
-    matches = sorted(set(pattern.findall(documents_page_html)))
+    matches = sorted(
+        {_normalize_fia_url(raw) for raw in pattern.findall(documents_page_html)}
+    )
     if len(matches) != 1:
         raise FiaDocumentsError(
             f"expected exactly one FIA documents index for {season}, found {len(matches)}"
         )
-    match = matches[0]
-    return match if match.startswith("https://") else f"{FIA_BASE_URL}{match}"
+    return matches[0]
 
 
 def parse_event_documents(event_page_html: str) -> list[FiaDocument]:
@@ -118,18 +132,28 @@ def parse_event_documents(event_page_html: str) -> list[FiaDocument]:
     documents: list[FiaDocument] = []
     seen: set[str] = set()
     for href, filename in _DECISION_DOC_PATTERN.findall(event_page_html):
-        if href in seen:
+        url = _normalize_fia_url(href)
+        if url in seen:
             continue
-        seen.add(href)
-        documents.append(
-            FiaDocument(name=unquote(filename), url=f"{FIA_BASE_URL}{href}")
-        )
+        seen.add(url)
+        documents.append(FiaDocument(name=unquote(filename), url=url))
     return documents
 
 
 def _ascii_key(name: str) -> str:
     """Normalise a document or event name for accent-insensitive matching."""
     return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii").lower()
+
+
+def _normalized_doc_key(name: str) -> str:
+    """Collapse spaces, hyphens and underscores so filename variants match uniformly."""
+    return _SEPARATOR_PATTERN.sub("_", _ascii_key(name))
+
+
+def _doc_sort_key(doc: FiaDocument) -> tuple[int, str]:
+    """Order re-issued final classifications numerically instead of lexicographically."""
+    match = _REISSUED_FINAL_PATTERN.search(_normalized_doc_key(doc.name))
+    return (int(match.group(1)) if match else 0, doc.url)
 
 
 def parse_event_filters(index_html: str) -> dict[str, FiaEventFilter]:
@@ -143,7 +167,7 @@ def parse_event_filters(index_html: str) -> dict[str, FiaEventFilter]:
         label = unescape(raw_label).strip()
         if not label:
             continue
-        url = value if value.startswith("https://") else f"{FIA_BASE_URL}{value}"
+        url = _normalize_fia_url(value)
         filters[_ascii_key(label)] = FiaEventFilter(label=label, url=url)
     return filters
 
@@ -166,7 +190,7 @@ def race_classification_status(
     reissued: list[FiaDocument] = []
     provisionals: list[FiaDocument] = []
     for doc in documents:
-        key = _ascii_key(doc.name)
+        key = _normalized_doc_key(doc.name)
         if "final_race_classification" in key:
             finals.append(doc)
             if "amended" in key or _REISSUED_FINAL_PATTERN.search(key):
@@ -174,45 +198,27 @@ def race_classification_status(
         elif "provisional_race_classification" in key:
             provisionals.append(doc)
     if finals:
-        chosen = max(reissued or finals, key=lambda doc: doc.url)
+        chosen = max(reissued or finals, key=_doc_sort_key)
         if reissued:
             return ResultStatus.AMENDED, chosen.url
         return ResultStatus.FINAL, chosen.url
     if provisionals:
-        return ResultStatus.PROVISIONAL, max(doc.url for doc in provisionals)
+        return ResultStatus.PROVISIONAL, max(provisionals, key=_doc_sort_key).url
     return ResultStatus.NOT_AVAILABLE, None
 
 
-class FiaDocumentsClient:
+class FiaDocumentsClient(ManagedHttpClient):
     """Synchronous client for the FIA decision documents index."""
 
     def __init__(self, client: httpx.Client | None = None, timeout: float = 20.0) -> None:
-        """Inject an HTTP client for tests or create one that follows redirects."""
-        self._client = client or httpx.Client(timeout=timeout, follow_redirects=True)
+        """Inject an HTTP client for tests or create one with bounded retries."""
+        super().__init__(client=client, timeout=timeout)
         self._index_cache: dict[int, str] = {}
         self._filter_cache: dict[int, dict[str, FiaEventFilter]] = {}
 
-    def close(self) -> None:
-        """Release HTTP resources."""
-        self._client.close()
-
-    def __enter__(self) -> Self:
-        """Allow deterministic cleanup with a ``with`` block."""
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_value: BaseException | None,
-        traceback: TracebackType | None,
-    ) -> None:
-        """Close the underlying HTTP client when leaving a ``with`` block."""
-        self.close()
-
     def _get(self, url: str) -> str:
         """Fetch one FIA page and surface HTTP failures verbatim."""
-        response = self._client.get(url)
-        response.raise_for_status()
+        response = get_with_retry(self._client, url, allowed_hosts=_FIA_ALLOWED_HOSTS)
         return response.text
 
     def _documents_index(self, season: int) -> str:

@@ -3,14 +3,36 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from panorama_calendar.ics import render_calendar, validate_ics_bytes
+from panorama_calendar.ics import render_calendar
 from panorama_calendar.models import EventRecord
 from panorama_calendar.models.enums import CalendarKind
 from panorama_calendar.services.guardrails import ensure_publishable
+
+
+def atomic_write_bytes(path: Path, data: bytes) -> None:
+    """Write ``data`` to a unique sibling temporary file and atomically replace ``path``."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            temporary_path = Path(handle.name)
+            handle.write(data)
+        os.replace(temporary_path, path)
+    except Exception:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+        raise
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +52,7 @@ def write_calendar(
     path: Path,
     *,
     calendar_kind: CalendarKind,
+    allow_shrink: bool = False,
 ) -> CalendarArtifact:
     """Serialize events, validate the bytes, then replace the target atomically.
 
@@ -42,6 +65,7 @@ def write_calendar(
         calendar_name: Human readable name shown by calendar clients.
         path: Destination ``.ics`` path.
         calendar_kind: Feed identity, used for guardrail floors.
+        allow_shrink: When true, skip the sharp-shrink check (for emergency rollbacks).
 
     Returns:
         The written artifact metadata.
@@ -51,18 +75,14 @@ def write_calendar(
         ICSValidationError: If the produced bytes violate RFC 5545 invariants.
     """
     ordered = list(events)
-    ensure_publishable(calendar_kind, len(ordered), existing_path=path)
+    ensure_publishable(
+        calendar_kind,
+        len(ordered),
+        existing_path=path,
+        allow_shrink=allow_shrink,
+    )
     data = render_calendar(ordered, calendar_name)
-    validate_ics_bytes(data)
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f"{path.name}.tmp")
-    try:
-        temporary.write_bytes(data)
-        temporary.replace(path)
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+    atomic_write_bytes(path, data)
 
     return CalendarArtifact(
         calendar_kind=calendar_kind,

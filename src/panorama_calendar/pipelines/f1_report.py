@@ -1,7 +1,7 @@
 """Convert normalised F1 race reports into alarm-free all-day events."""
 
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from panorama_calendar.models import (
     CalendarKind,
@@ -12,7 +12,7 @@ from panorama_calendar.models import (
 )
 from panorama_calendar.models.f1 import F1GridEntry, F1RaceReport, F1ResultEntry
 from panorama_calendar.models.source import SourceReference
-from panorama_calendar.services.revision import reconcile_events
+from panorama_calendar.services.revision import reconcile_events, resolve_utc_now
 from panorama_calendar.sources.f1_metadata import (
     F1EventDisplay,
     load_f1_driver_registry,
@@ -112,6 +112,16 @@ def _candidate_event(report: F1RaceReport) -> EventRecord:
     ):
         if source is not None and all(existing.url != source.url for existing in sources):
             sources.append(source)
+    if report.fia_classification_url is not None and all(
+        existing.url != report.fia_classification_url for existing in sources
+    ):
+        sources.append(
+            SourceReference(
+                url=report.fia_classification_url,
+                authority="FIA",
+                retrieved_at=report.result_source.retrieved_at,
+            )
+        )
 
     return EventRecord(
         event_key=report.event_key,
@@ -168,6 +178,6 @@ def build_f1_report_events(
     return reconcile_events(
         previous_events,
         [*candidates, *retained],
-        now=now or datetime.now(UTC),
+        now=resolve_utc_now(now),
         minimum_sequences=minimum_sequences,
     )

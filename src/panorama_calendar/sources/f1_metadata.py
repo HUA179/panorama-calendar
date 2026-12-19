@@ -54,15 +54,18 @@ def _read_metadata(relative: str) -> dict[str, object]:
     resource = files("panorama_calendar").joinpath("data", relative)
     if not resource.is_file():
         raise F1MetadataError(f"F1 metadata not found: data/{relative}")
-    payload = json.loads(resource.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(resource.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise F1MetadataError(f"invalid JSON in F1 metadata data/{relative}: {error}") from error
     if not isinstance(payload, dict) or not payload:
         raise F1MetadataError(f"F1 metadata is not a non-empty JSON object: data/{relative}")
     return payload
 
 
 @lru_cache(maxsize=1)
-def load_f1_event_names() -> dict[str, F1EventDisplay]:
-    """Load the reviewed slug-to-display registry for schedule titles."""
+def _cached_f1_event_names() -> dict[str, F1EventDisplay]:
+    """Parse and cache the reviewed slug-to-display registry."""
     payload = _read_metadata("f1_event_names.json")
     registry: dict[str, F1EventDisplay] = {}
     for slug, raw in payload.items():
@@ -75,9 +78,14 @@ def load_f1_event_names() -> dict[str, F1EventDisplay]:
     return registry
 
 
+def load_f1_event_names() -> dict[str, F1EventDisplay]:
+    """Return a shallow copy of the reviewed slug-to-display registry."""
+    return dict(_cached_f1_event_names())
+
+
 @lru_cache(maxsize=1)
-def load_f1_driver_registry() -> dict[str, F1DriverInfo]:
-    """Load the reviewed driver-code registry for race report lines."""
+def _cached_f1_driver_registry() -> dict[str, F1DriverInfo]:
+    """Parse and cache the reviewed driver-code registry."""
     payload = _read_metadata("f1_drivers.json")
     registry: dict[str, F1DriverInfo] = {}
     for code, raw in payload.items():
@@ -91,3 +99,8 @@ def load_f1_driver_registry() -> dict[str, F1DriverInfo]:
             raise F1MetadataError(f"driver {code!r} has a non-flag emoji: {info.flag!r}")
         registry[code] = info
     return registry
+
+
+def load_f1_driver_registry() -> dict[str, F1DriverInfo]:
+    """Return a shallow copy of the reviewed driver-code registry."""
+    return dict(_cached_f1_driver_registry())

@@ -19,9 +19,17 @@ from panorama_calendar.models.event import EventRecord
 _REVISION_METADATA = {"uid", "sequence", "dtstamp", "last_modified", "sources"}
 
 
+def resolve_utc_now(now: datetime | None) -> datetime:
+    """Return an aware UTC timestamp, rejecting naive injected datetimes."""
+    if now is not None and (now.tzinfo is None or now.utcoffset() is None):
+        raise ValueError("now must be timezone-aware")
+    return (now or datetime.now(UTC)).astimezone(UTC)
+
+
 def semantic_fingerprint(event: EventRecord) -> str:
-    """Hash business content while excluding revision and fetch metadata."""
+    """Hash business content and primary URL while excluding fetch metadata."""
     payload = event.model_dump(mode="json", exclude=_REVISION_METADATA)
+    payload["primary_url"] = event.sources[0].url if event.sources else None
     payload["alarms"] = [
         alarm.model_dump(mode="json", exclude={"uid", "x_wr_alarmuid"})
         for alarm in event.alarms
@@ -54,7 +62,7 @@ def reconcile_events(
     Raises:
         ValueError: If a floor carries a negative sequence.
     """
-    revision_time = (now or datetime.now(UTC)).astimezone(UTC)
+    revision_time = resolve_utc_now(now)
     floor = dict(minimum_sequences or {})
     for uid, sequence in floor.items():
         if sequence < 0:
@@ -83,14 +91,10 @@ def reconcile_events(
             # freshly stamped ones would rewrite the snapshot on every run and
             # turn a quiet feed into a commit per schedule tick.
             event.sources = old.sources
-        elif unchanged:
-            # The snapshot lags behind the live feed but the content agrees with
-            # it. Catch the number up without inventing a revision clients would
-            # have to re-download.
-            event.sequence = published
-            event.dtstamp = revision_time
-            event.last_modified = revision_time
         else:
+            # When the snapshot lags behind the live floor (old.sequence < published),
+            # we cannot prove the live copy holds the same bytes as `old`, so always
+            # advance past `published` rather than reusing a sequence clients drop.
             event.sequence = published + 1 if published >= 0 else 0
             event.dtstamp = revision_time
             event.last_modified = revision_time if published >= 0 else None
